@@ -24,7 +24,7 @@ const playTone = (
   oscillator.type = waveform;
   oscillator.frequency.setValueAtTime(frequency, startAt);
   gain.gain.setValueAtTime(0.0001, startAt);
-  gain.gain.exponentialRampToValueAtTime(0.18, startAt + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.4, startAt + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
   oscillator.connect(gain);
   gain.connect(context.destination);
@@ -111,13 +111,11 @@ export const Timer = () => {
       return;
     }
 
+    if (phase === "idle" || isPaused) return;
     if (timeLeft < 1 || timeLeft > 3) return;
-    if (phase === "prep" || phase === "rest" || phase === "restBetweenSets") {
-      playTone(context, 660, 0.11, "sine");
-    } else if (phase === "work") {
-      playTone(context, 1046, 0.12, "triangle");
-    }
-  }, [phase, soundEnabled, timeLeft]);
+    // Одинаковый отсчёт 3-2-1 в конце любой фазы: подготовки, работы и отдыха.
+    playTone(context, 880, 0.18, "square");
+  }, [phase, soundEnabled, timeLeft, isPaused]);
 
   const goBack = () => {
     reset();
@@ -172,16 +170,21 @@ export const Timer = () => {
         <p className="timer-eyebrow">ИНТЕРВАЛЬНАЯ ТРЕНИРОВКА</p>
         <h1 className="timer-title">{config.name || "Таймер"}</h1>
         <div className={`timer-status${isPaused ? " is-paused" : ""} phase-${phase}`}>
-          <span className="timer-status-dot" />
           {phase === "idle" ? "Готов к старту" : getTimerStatusLabel({ phase, isPaused })}
         </div>
 
         <div className={`timer-count phase-${phase}`} aria-live="polite">{phase === "idle" ? config.prep : timeLeft}</div>
         <div className="timer-unit">СЕКУНД</div>
 
-        <div className="timer-progress-meta">
-          <span>ЦИКЛ <strong>{currentCycle}</strong> / {config.cycles}</span>
-          <span>СЕТ <strong>{currentSet}</strong> / {config.sets}</span>
+        <div className="timer-counters">
+          <div className="timer-counter">
+            <span className="timer-counter-label">Цикл</span>
+            <span className="timer-counter-value"><strong>{currentCycle}</strong>/{totalCycles}</span>
+          </div>
+          <div className="timer-counter">
+            <span className="timer-counter-label">Сет</span>
+            <span className="timer-counter-value"><strong>{currentSet}</strong>/{totalSets}</span>
+          </div>
         </div>
         <div className="timer-progress" aria-hidden="true">
           <i style={{ width: `${Math.min(100, progress)}%` }} />
