@@ -29,12 +29,75 @@ const timers = [
   { name: 'Тренировка 3', prep: 10, work: 40, rest: 20, cycles: 3, sets: 3, restBetweenSets: 240 },
 ];
 
+const exercises = [
+  {
+    id: 'halfCrimp20', category: 'FINGERS_CAMPUS', name: '20% Халф кримп',
+    description: 'Жим кистью из открытого в закрытый хват. Нагрузка рассчитывается от норматива Dead Hang.',
+    workSeconds: 30, restSeconds: 10, cycles: 6, sets: 2, restBetweenSets: 120,
+    loadPercent: 20, loadStandardLeft: 'deadHangLeft', loadStandardRight: 'deadHangRight',
+    edgeSizeMm: '20–25', sortOrder: 1,
+  },
+  {
+    id: 'halfCrimp50', category: 'FINGERS_CAMPUS', name: '50% Халф кримп',
+    description: 'Нагрузка рассчитывается от норматива Dead Hang.',
+    workSeconds: 7, restSeconds: 5, cycles: 16, sets: 3, restBetweenSets: 120,
+    loadPercent: 50, loadStandardLeft: 'deadHangLeft', loadStandardRight: 'deadHangRight',
+    edgeSizeMm: '20', sortOrder: 2,
+  },
+  {
+    id: 'halfCrimp70', category: 'FINGERS_CAMPUS', name: '70% Халф кримп',
+    description: 'Нагрузка рассчитывается от норматива Dead Hang.',
+    workSeconds: 5, restSeconds: 5, cycles: 12, sets: 2, restBetweenSets: 180,
+    loadPercent: 70, loadStandardLeft: 'deadHangLeft', loadStandardRight: 'deadHangRight',
+    edgeSizeMm: '20', sortOrder: 3,
+  },
+  {
+    id: 'passivesPinchCampus', category: 'FINGERS_CAMPUS', name: 'Пассивы + 50% щипки',
+    description: 'Пассивы на кампусе: переход с 80 мм на 110 мм, с опорой ногой на планку.',
+    workSeconds: 7, restSeconds: 12, cycles: 6, sets: 2, restBetweenSets: 180,
+    edgeSizeMm: '80 → 110', footSupport: 'С опорой ногой на планку', sortOrder: 4,
+  },
+  {
+    id: 'pinch50', category: 'FINGERS_CAMPUS', name: '50% щипки',
+    description: 'Щипок 5 см. Нагрузка рассчитывается от норматива Pinch.',
+    workSeconds: 7, restSeconds: 5, cycles: 12, sets: 2, restBetweenSets: 180,
+    loadPercent: 50, loadStandardLeft: 'pinchLeft', loadStandardRight: 'pinchRight',
+    edgeSizeMm: '50', sortOrder: 5,
+  },
+  {
+    id: 'campusSequential', category: 'FINGERS_CAMPUS', name: 'Кампус: поочерёдные перехваты',
+    description: '1–4(5) из флага или прямым перехватом. По одному перехвату за раз, 5 раз на каждую руку.',
+    repetitions: '5 раз на каждую руку', restBetweenSets: 120, restBetweenSetsMax: 180,
+    edgeSizeMm: '25, 80, 110', footSupport: 'С опорой ногами на планку', sortOrder: 6,
+  },
+  {
+    id: 'campusBothHands', category: 'FINGERS_CAMPUS', name: 'Кампус: 1–3–4(5) двумя руками',
+    description: 'Обе руки одновременно, старт с двух ног.',
+    restBetweenSets: 120, restBetweenSetsMax: 180, edgeSizeMm: '25, 80, 110',
+    footSupport: 'С двух ног', sortOrder: 7,
+  },
+  {
+    id: 'campusMatch', category: 'FINGERS_CAMPUS', name: 'Кампус: прямой перехват 1–4(5)',
+    description: 'Прямой перехват, старт с двух ног.',
+    restBetweenSets: 120, restBetweenSetsMax: 180, edgeSizeMm: '25, 80, 110',
+    footSupport: 'С двух ног', sortOrder: 8,
+  },
+];
+
 async function main() {
   for (const standard of standards) {
     await prisma.standard.upsert({
       where: { id: standard.id },
       create: standard,
       update: { name: standard.name, unit: standard.unit },
+    });
+  }
+
+  for (const exercise of exercises) {
+    await prisma.exercise.upsert({
+      where: { id: exercise.id },
+      create: exercise,
+      update: exercise,
     });
   }
 

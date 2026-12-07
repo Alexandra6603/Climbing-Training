@@ -4,6 +4,7 @@ import cors from "cors";
 import { standardsRouter } from './routes/standards.route.js';
 import { authRouter } from './routes/auth.route.js';
 import { timersRouter } from './routes/timers.route.js';
+import { exercisesRouter } from './routes/exercises.route.js';
 
 const app = express();
 const allowedOrigins = new Set([
@@ -29,6 +30,7 @@ app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
 app.use('/auth', authRouter);
 app.use("/standards", standardsRouter);
 app.use('/timers', timersRouter);
+app.use('/exercises', exercisesRouter);
 
 const port = Number(process.env.PORT ?? 3000);
 app.listen(port, () => {
