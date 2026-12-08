@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Volume2, VolumeX } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useIntervalTimer } from "./useIntervalTimer";
 import { getTimerStatusLabel, type TimerConfig } from "./types";
 import { timersApi } from "../../api/timers/service";
@@ -34,6 +34,7 @@ const playTone = (
 
 export const Timer = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams<{ id: string }>();
   const [config, setConfig] = useState<TimerConfig | null>(null);
   const [loadingError, setLoadingError] = useState("");
@@ -119,7 +120,9 @@ export const Timer = () => {
 
   const goBack = () => {
     reset();
-    navigate("/timer/list");
+    // Возвращаемся туда, откуда пришли (главная, список…); если таймер открыт по прямой ссылке — к списку
+    if (location.key !== "default") navigate(-1);
+    else navigate("/timer/list");
   };
   const startTimer = () => {
     if (soundEnabled) unlockAudio();

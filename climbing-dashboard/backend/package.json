@@ -11,7 +11,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:local:deploy": "DATABASE_URL=postgresql://crux:crux_local@localhost:54329/crux_dev DIRECT_URL=postgresql://crux:crux_local@localhost:54329/crux_dev prisma migrate deploy",
     "db:local:seed": "DATABASE_URL=postgresql://crux:crux_local@localhost:54329/crux_dev tsx prisma/seed.ts",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts",
+    "db:local:seed:test-standards": "DATABASE_URL=postgresql://crux:crux_local@localhost:54329/crux_dev tsx prisma/seed-test-standards.ts"
   },
   "keywords": [],
   "author": "",
