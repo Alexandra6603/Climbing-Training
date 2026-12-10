@@ -18,10 +18,17 @@ model Standard {
 }
 
 model Exercise {
-  id                String   @id
+  id                String   @id @default(cuid())
   category          String
   name              String
   description       String?
+  /// REPS — на повторы, TIMER — по таймеру (работа/отдых)
+  format            String   @default("REPS")
+  withWeight        Boolean  @default(false)
+  reps              Int?
+  /// null — общее упражнение из каталога, иначе — личное упражнение пользователя
+  userId            String?
+  user              User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   workSeconds       Int?
   restSeconds       Int?
   cycles            Int?
@@ -41,6 +48,7 @@ model Exercise {
   updatedAt         DateTime @updatedAt
 
   @@index([category, sortOrder])
+  @@index([userId])
 }
 
 model User {
@@ -57,6 +65,7 @@ model User {
   sessions    AuthSession[]
   standardsAttempts StandardsAttempt[]
   timers      Timer[]
+  exercises   Exercise[]
 }
 
 model Timer {

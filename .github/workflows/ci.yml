@@ -16,6 +16,9 @@ jobs:
   vercel:
     name: Vercel · frontend build
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: climbing-dashboard
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -25,6 +28,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: climbing-dashboard/package-lock.json
 
       - name: Install frontend dependencies
         run: npm ci
@@ -37,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend
+        working-directory: climbing-dashboard/backend
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -47,7 +51,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: backend/package-lock.json
+          cache-dependency-path: climbing-dashboard/backend/package-lock.json
 
       - name: Install backend dependencies
         run: npm ci
@@ -60,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend
+        working-directory: climbing-dashboard/backend
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/climbing_dashboard
     steps:
@@ -72,7 +76,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: backend/package-lock.json
+          cache-dependency-path: climbing-dashboard/backend/package-lock.json
 
       - name: Install backend dependencies
         run: npm ci

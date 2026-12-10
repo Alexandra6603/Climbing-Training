@@ -6,6 +6,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { ProtectedRoute } from "./app/ProtectedRoute";
 import { Layout } from "./app/Layout";
 import { WorkoutsPage } from "./pages/WorkoutsPage";
+import { ExerciseForm } from "./features/workouts/ExerciseForm";
 import { TimerPage } from "./pages/TimerPage";
 import { GoalsPage } from "./pages/GoalsPage";
 import { Timer } from "./features/timer/Timer";
@@ -23,6 +24,8 @@ type AppRoute = {
 const protectedRoutes: AppRoute[] = [
   { path: "/dashboard", Page: DashboardPage },
   { path: "/workouts", Page: WorkoutsPage },
+  { path: "/workouts/exercises/add", Page: ExerciseForm },
+  { path: "/workouts/exercises/edit/:id", Page: ExerciseForm },
   { 
     path: "/timer", 
     Page: TimerPage,
