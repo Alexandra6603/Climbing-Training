@@ -82,7 +82,12 @@ export const updateExercise = async (req: Request, res: Response) => {
 };
 
 export const deleteExercise = async (req: Request, res: Response) => {
-  const deleted = await exercisesService.delete(req.authUser!.id, String(req.params.exerciseId));
+  const exerciseId = String(req.params.exerciseId);
+  if (!(await exercisesService.findOwn(req.authUser!.id, exerciseId))) return res.status(404).json(notFound);
+  if (await exercisesService.isUsedInWorkouts(exerciseId)) {
+    return res.status(409).json({ message: 'Упражнение используется в тренировках — сначала уберите его оттуда.' });
+  }
+  const deleted = await exercisesService.delete(req.authUser!.id, exerciseId);
   if (!deleted) return res.status(404).json(notFound);
   return res.status(204).send();
 };

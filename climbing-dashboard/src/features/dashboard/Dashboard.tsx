@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, ClipboardList, Dumbbell, Play, Scale, Timer as TimerIcon, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, ChevronDown, ClipboardList, Dumbbell, Play, Plus, Scale, Timer as TimerIcon, TrendingDown, TrendingUp, UsersRound } from "lucide-react";
+import { groupsApi, type CoachedGroup } from "../../api/groups/service";
 import { useAuth } from "../auth/useAuth";
 import { standardsApi } from "../../api/standards/service";
 import { timersApi, type TimerRecord } from "../../api/timers/service";
@@ -61,6 +62,8 @@ export const Dashboard = () => {
   const [attempts, setAttempts] = useState<StandardsAttempt[]>([]);
   const [timers, setTimers] = useState<TimerRecord[]>([]);
   const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [groups, setGroups] = useState<CoachedGroup[]>([]);
+  const isTrainer = user?.profileType === "TRAINER";
   const [loading, setLoading] = useState(true);
   const [standardsOpen, setStandardsOpen] = useState(false);
 
@@ -70,8 +73,9 @@ export const Dashboard = () => {
       standardsApi.getStandardsAttempts().then(setAttempts),
       timersApi.list().then(setTimers),
       exercisesApi.list().then(setExercises),
+      isTrainer ? groupsApi.list().then(({ coached }) => setGroups(coached)) : Promise.resolve(),
     ]).finally(() => setLoading(false));
-  }, []);
+  }, [isTrainer]);
 
   const completed = useMemo(() => attempts.filter((a) => a.status === "completed").sort(byDateDesc), [attempts]);
   const latest = completed[0];
@@ -96,6 +100,30 @@ export const Dashboard = () => {
         <h1>Привет, {user?.firstName}</h1>
       </header>
 
+      {isTrainer && (
+        <section className="dash-section">
+          <SectionHead icon={<UsersRound size={20} />} title="Мои группы" link="/groups" linkLabel="Все группы" />
+          <div className="dash-timers">
+            {groups.slice(0, QUICK_TIMERS - 1).map((group) => (
+              <Link key={group.id} to={`/groups/${group.id}`} className="dash-timer">
+                <span className="dash-timer-play"><UsersRound size={20} /></span>
+                <span className="dash-timer-body">
+                  <strong>{group.name}</strong>
+                  <span>{group.memberCount} {pluralize(group.memberCount, ["участник", "участника", "участников"])}</span>
+                </span>
+              </Link>
+            ))}
+            <Link to="/groups/new" className="dash-timer dash-group-new">
+              <span className="dash-timer-play"><Plus size={22} /></span>
+              <span className="dash-timer-body">
+                <strong>Новая группа</strong>
+                <span>Пригласи учеников по ссылке</span>
+              </span>
+            </Link>
+          </div>
+        </section>
+      )}
+
       <section className="dash-section">
         <SectionHead icon={<TimerIcon size={20} />} title="Быстрый старт" link="/timer/list" linkLabel="Все таймеры" />
         {timers.length ? (
@@ -119,7 +147,7 @@ export const Dashboard = () => {
       </section>
 
       <section className="dash-section">
-        <SectionHead icon={<Dumbbell size={20} />} title="Рабочие веса" link="/workouts" linkLabel="Все упражнения" />
+        <SectionHead icon={<Dumbbell size={20} />} title="Рабочие веса" link="/exercises" linkLabel="Все упражнения" />
         {!latest ? (
           <EmptyCta text="Чтобы посчитать рабочие веса, нужен завершённый замер нормативов." to="/standards" label="К нормативам" />
         ) : weightExercises.length ? (

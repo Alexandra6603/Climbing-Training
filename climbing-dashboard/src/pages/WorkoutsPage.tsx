@@ -1,4 +1,3 @@
-import { Workouts } from "../features/workouts/Workouts";
-export const WorkoutsPage = () => {
-  return <Workouts />;
-};
+import { WorkoutList } from "../features/workouts/WorkoutList";
+
+export const WorkoutsPage = () => <WorkoutList />;

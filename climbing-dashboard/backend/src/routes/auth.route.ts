@@ -63,13 +63,15 @@ authRouter.post('/dev', async (req, res) => {
     return res.status(404).json({ message: 'Not found' });
   }
 
+  // Два локальных аккаунта, чтобы проверять связку тренер ↔ скалолаз (группы, приглашения).
+  const isTrainer = req.body?.role === 'TRAINER';
   const user = await prisma.user.upsert({
-    where: { telegramId: 'local-dev-user' },
+    where: { telegramId: isTrainer ? 'local-dev-trainer' : 'local-dev-user' },
     create: {
-      telegramId: 'local-dev-user',
-      username: 'local_dev',
-      firstName: 'Локальный тестовый аккаунт',
-      profileType: 'CLIMBER',
+      telegramId: isTrainer ? 'local-dev-trainer' : 'local-dev-user',
+      username: isTrainer ? 'local_trainer' : 'local_dev',
+      firstName: isTrainer ? 'Локальный тренер' : 'Локальный тестовый аккаунт',
+      profileType: isTrainer ? 'TRAINER' : 'CLIMBER',
       isAdmin: true,
     },
     update: {},

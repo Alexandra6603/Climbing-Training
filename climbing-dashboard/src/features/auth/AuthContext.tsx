@@ -3,6 +3,8 @@ import { api } from '../../api/api';
 import { AuthContext, type User } from './auth-context';
 
 const SESSION_KEY = 'crux-session';
+/** Под какой ролью входить локально: localStorage переживает перезапуск вкладки. */
+export const DEV_ROLE_KEY = 'crux-dev-role';
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -32,7 +34,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const loginAsLocalDev = useCallback(async () => {
-    const { data } = await api.post<{ token: string; user: User }>('/auth/dev');
+    const role = localStorage.getItem(DEV_ROLE_KEY) === 'TRAINER' ? 'TRAINER' : 'CLIMBER';
+    const { data } = await api.post<{ token: string; user: User }>('/auth/dev', { role });
     sessionStorage.setItem(SESSION_KEY, data.token);
     setUser(data.user);
     return data.user;

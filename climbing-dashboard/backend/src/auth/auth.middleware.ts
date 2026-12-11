@@ -20,3 +20,15 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   req.authTokenHash = session.tokenHash;
   return next();
 }
+
+export type ProfileType = 'CLIMBER' | 'TRAINER';
+
+/** Пускает дальше только пользователей с одной из указанных ролей. Ставится после requireAuth. */
+export const requireRole = (...roles: ProfileType[]) =>
+  (req: Request, res: Response, next: NextFunction) => {
+    const role = req.authUser?.profileType;
+    if (!role || !roles.includes(role as ProfileType)) {
+      return res.status(403).json({ message: 'Это действие недоступно для вашей роли.' });
+    }
+    return next();
+  };

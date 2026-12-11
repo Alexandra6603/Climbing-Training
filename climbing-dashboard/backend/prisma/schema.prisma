@@ -46,6 +46,7 @@ model Exercise {
   sortOrder         Int      @default(0)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+  workoutItems      WorkoutExercise[]
 
   @@index([category, sortOrder])
   @@index([userId])
@@ -66,6 +67,81 @@ model User {
   standardsAttempts StandardsAttempt[]
   timers      Timer[]
   exercises   Exercise[]
+  coachedGroups Group[]       @relation("GroupTrainer")
+  memberships   GroupMember[]
+  workoutNotes  WorkoutExerciseNote[]
+  workouts        Workout[]   @relation("WorkoutAssignee")
+  createdWorkouts Workout[]   @relation("WorkoutCreator")
+}
+
+/// Группа тренера. Скалолазы вступают по ссылке-приглашению с inviteCode.
+model Group {
+  id         String   @id @default(cuid())
+  name       String
+  trainerId  String
+  inviteCode String   @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  trainer    User     @relation("GroupTrainer", fields: [trainerId], references: [id], onDelete: Cascade)
+  members    GroupMember[]
+  workouts   Workout[]
+
+  @@index([trainerId])
+}
+
+model GroupMember {
+  groupId  String
+  userId   String
+  joinedAt DateTime @default(now())
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+}
+
+/// Тренировка назначена ровно одному адресату: userId (личная или индивидуальная от тренера)
+/// либо groupId (для всей группы). Это проверяет CHECK-ограничение в миграции.
+model Workout {
+  id          String    @id @default(cuid())
+  name        String
+  date        DateTime? @db.Date
+  note        String?
+  createdById String
+  userId      String?
+  groupId     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  createdBy   User      @relation("WorkoutCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  user        User?     @relation("WorkoutAssignee", fields: [userId], references: [id], onDelete: Cascade)
+  group       Group?    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  exercises   WorkoutExercise[]
+
+  @@index([userId, date])
+  @@index([groupId, date])
+  @@index([createdById])
+}
+
+model WorkoutExercise {
+  id         String   @id @default(cuid())
+  workoutId  String
+  exerciseId String
+  position   Int
+  /// Комментарий автора тренировки (задание: вес, зацеп, темп).
+  note       String?
+  /// Параметры таймера — обязательны, если упражнение в формате TIMER, иначе null.
+  prepSeconds     Int?
+  workSeconds     Int?
+  restSeconds     Int?
+  cycles          Int?
+  sets            Int?
+  restBetweenSets Int?
+  workout    Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  notes      WorkoutExerciseNote[]
+
+  @@index([workoutId, position])
+  @@index([exerciseId])
 }
 
 model Timer {
@@ -117,4 +193,19 @@ model StandardAttemptValue {
   standard Standard         @relation(fields: [standardId], references: [id])
 
   @@id([attemptId, standardId])
+}
+
+/// Заметка выполняющего к упражнению тренировки: «12 декабря — 10 кг». У каждого участника свои.
+model WorkoutExerciseNote {
+  id                String          @id @default(cuid())
+  workoutExerciseId String
+  userId            String
+  date              DateTime        @db.Date
+  text              String
+  createdAt         DateTime        @default(now())
+  workoutExercise   WorkoutExercise @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workoutExerciseId, date])
+  @@index([userId])
 }

@@ -41,6 +41,10 @@ export const exercisesRepository = {
     return prisma.exercise.updateMany({ where: { id: exerciseId, userId }, data });
   },
 
+  countWorkoutUsages(exerciseId: string) {
+    return prisma.workoutExercise.count({ where: { exerciseId } });
+  },
+
   delete(userId: string, exerciseId: string) {
     return prisma.exercise.deleteMany({ where: { id: exerciseId, userId } });
   },

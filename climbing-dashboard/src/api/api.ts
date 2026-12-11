@@ -9,3 +9,9 @@ api.interceptors.request.use((config) => {
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
+
+/** Текст ошибки от бэкенда ({ message }) или запасной вариант. */
+export const errorMessage = (error: unknown, fallback: string) => {
+  const message = (error as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+  return typeof message === "string" && message ? message : fallback;
+};

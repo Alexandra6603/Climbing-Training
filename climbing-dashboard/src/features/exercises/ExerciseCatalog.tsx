@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { exercisesApi, type Exercise } from "../../api/exercises/service";
+import { errorMessage } from "../../api/api";
 import { exerciseGroups as groups, findExerciseGroup } from "./exerciseGroups";
 import { standardsApi } from "../../api/standards/service";
 import type { StandardsAttempt } from "../../api/standards/types";
@@ -13,7 +14,7 @@ const latestCompletedAttempt = (attempts: StandardsAttempt[]) => attempts
   .filter(({ status }) => status === "completed")
   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
 
-export const Workouts = () => {
+export const ExerciseCatalog = () => {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [attempt, setAttempt] = useState<StandardsAttempt | undefined>();
   const [query, setQuery] = useState("");
@@ -43,8 +44,8 @@ export const Workouts = () => {
       setDeleting(true);
       await exercisesApi.delete(pendingDelete.id);
       setExercises((current) => current.filter(({ id }) => id !== pendingDelete.id));
-    } catch {
-      setError("Не удалось удалить упражнение. Попробуйте ещё раз.");
+    } catch (deleteError) {
+      setError(errorMessage(deleteError, "Не удалось удалить упражнение. Попробуйте ещё раз."));
     } finally {
       setDeleting(false);
       setPendingDelete(null);
@@ -72,7 +73,7 @@ export const Workouts = () => {
     <section className="exercise-library">
       <header className="exercise-library-header">
         <div>
-          <p className="exercise-library-eyebrow">ТРЕНИРОВКИ · СПРАВОЧНИК</p>
+          <p className="exercise-library-eyebrow">СПРАВОЧНИК</p>
           <h1>Упражнения</h1>
           <p className="exercise-library-intro">Висы, кампус и общая физическая подготовка.</p>
         </div>
@@ -106,7 +107,7 @@ export const Workouts = () => {
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Найти упражнение" />
           <span>{filteredExercises.length}</span>
         </label>
-        <button type="button" className="exercise-add-button" onClick={() => navigate(`/workouts/exercises/add?group=${activeGroup.id}`)}>
+        <button type="button" className="exercise-add-button" onClick={() => navigate(`/exercises/add?group=${activeGroup.id}`)}>
           <Plus size={16} aria-hidden="true" /> Добавить упражнение
         </button>
       </div>
@@ -127,7 +128,7 @@ export const Workouts = () => {
                   {own && <span className="exercise-own-badge">Моё</span>}
                   {own && (
                     <div className="exercise-card-actions">
-                      <button type="button" className="timer-icon-button" aria-label={`Редактировать «${exercise.name}»`} onClick={() => navigate(`/workouts/exercises/edit/${exercise.id}`)}>
+                      <button type="button" className="timer-icon-button" aria-label={`Редактировать «${exercise.name}»`} onClick={() => navigate(`/exercises/edit/${exercise.id}`)}>
                         <Pencil size={15} />
                       </button>
                       <button type="button" className="timer-icon-button" aria-label={`Удалить «${exercise.name}»`} onClick={() => setPendingDelete(exercise)}>

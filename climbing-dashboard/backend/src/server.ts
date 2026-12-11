@@ -5,6 +5,9 @@ import { standardsRouter } from './routes/standards.route.js';
 import { authRouter } from './routes/auth.route.js';
 import { timersRouter } from './routes/timers.route.js';
 import { exercisesRouter } from './routes/exercises.route.js';
+import { groupsRouter, invitesRouter } from './routes/groups.route.js';
+import { workoutsRouter } from './routes/workouts.route.js';
+import { errorHandler } from './http/errors.js';
 
 const app = express();
 const allowedOrigins = new Set([
@@ -31,6 +34,10 @@ app.use('/auth', authRouter);
 app.use("/standards", standardsRouter);
 app.use('/timers', timersRouter);
 app.use('/exercises', exercisesRouter);
+app.use('/groups', groupsRouter);
+app.use('/invites', invitesRouter);
+app.use('/workouts', workoutsRouter);
+app.use(errorHandler);
 
 const port = Number(process.env.PORT ?? 3000);
 app.listen(port, () => {

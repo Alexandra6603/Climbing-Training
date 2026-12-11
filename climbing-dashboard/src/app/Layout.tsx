@@ -2,19 +2,24 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../features/auth/useAuth';
-import { Settings, Mountain, Menu, X, LogOut } from "lucide-react";
+import { DEV_ROLE_KEY } from '../features/auth/AuthContext';
+import { Settings, Mountain, Menu, X, LogOut, Repeat } from "lucide-react";
 
 type Props = {
   children: ReactNode;
 };
 
 const navItems = [
-  { to: '/dashboard', label: 'Обзор' },
+  { to: '/dashboard', label: 'Главная' },
   { to: '/workouts', label: 'Тренировки' },
+  { to: '/exercises', label: 'Упражнения' },
+  { to: '/groups', label: 'Группы' },
   { to: '/standards', label: 'Нормативы' },
   { to: '/timer', label: 'Таймер' },
   // { to: '/goals', label: 'Goals' },
 ] as const;
+
+const isLocalDev = import.meta.env.DEV && ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `app-nav-link${isActive ? ' is-active' : ''}`;
@@ -25,7 +30,13 @@ const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
 export const Layout = ({ children }: Props) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
+  const otherDevRole = user?.profileType === 'TRAINER' ? 'CLIMBER' : 'TRAINER';
+  // Только локально: выходим и LoginPage сам входит под вторым dev-аккаунтом.
+  const switchDevRole = async () => {
+    localStorage.setItem(DEV_ROLE_KEY, otherDevRole);
+    await logout();
+  };
 
   // Закрытие по Escape
   useEffect(() => {
@@ -79,6 +90,11 @@ export const Layout = ({ children }: Props) => {
           {settingsOpen && (
             <div className="app-settings-menu">
               <span className="app-settings-label">АККАУНТ</span>
+              {isLocalDev && (
+                <button onClick={() => void switchDevRole()} className="app-logout-button">
+                  Войти как {otherDevRole === 'TRAINER' ? 'тренер' : 'скалолаз'} (dev)
+                </button>
+              )}
               <button onClick={logout} className="app-logout-button">
                 Выйти из аккаунта
               </button>
@@ -98,6 +114,12 @@ export const Layout = ({ children }: Props) => {
                 ))}
               </nav>
               <div className="app-mobile-footer">
+                {isLocalDev && (
+                  <button onClick={() => { setMenuOpen(false); void switchDevRole(); }} className="app-mobile-logout app-mobile-dev-switch">
+                    <Repeat size={18} />
+                    Войти как {otherDevRole === 'TRAINER' ? 'тренер' : 'скалолаз'} (dev)
+                  </button>
+                )}
                 <button onClick={logout} className="app-mobile-logout">
                   <LogOut size={18} />
                   Выйти из аккаунта

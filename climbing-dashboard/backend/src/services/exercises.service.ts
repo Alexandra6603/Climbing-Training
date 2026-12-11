@@ -19,6 +19,10 @@ export const exercisesService = {
     return exercisesRepository.findOwn(userId, exerciseId);
   },
 
+  async isUsedInWorkouts(exerciseId: string) {
+    return (await exercisesRepository.countWorkoutUsages(exerciseId)) > 0;
+  },
+
   async delete(userId: string, exerciseId: string) {
     const result = await exercisesRepository.delete(userId, exerciseId);
     return result.count > 0;

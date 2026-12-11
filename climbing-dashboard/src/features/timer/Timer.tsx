@@ -4,6 +4,8 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useIntervalTimer } from "./useIntervalTimer";
 import { getTimerStatusLabel, type TimerConfig } from "./types";
 import { timersApi } from "../../api/timers/service";
+import { workoutsApi } from "../../api/workouts/service";
+import { itemTimer } from "../workouts/workoutFormat";
 
 const fallbackConfig: TimerConfig = {
   prep: 10, work: 20, rest: 10, cycles: 8, sets: 1, restBetweenSets: 60,
@@ -35,7 +37,9 @@ const playTone = (
 export const Timer = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { id } = useParams<{ id: string }>();
+  // /timer/workout/:id — сохранённый таймер; /workouts/:workoutId/timer/:itemId — упражнение тренировки.
+  const { id, workoutId, itemId } = useParams<{ id: string; workoutId: string; itemId: string }>();
+  const listPath = workoutId ? `/workouts/${workoutId}` : "/timer/list";
   const [config, setConfig] = useState<TimerConfig | null>(null);
   const [loadingError, setLoadingError] = useState("");
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -51,6 +55,26 @@ export const Timer = () => {
   };
 
   useEffect(() => {
+    if (workoutId && itemId) {
+      workoutsApi.get(workoutId)
+        .then((workout) => {
+          const item = workout.exercises.find((entry) => entry.id === itemId);
+          const timer = item && itemTimer(item);
+          if (!item || !timer) throw new Error("no timer");
+          setConfig({
+            id: item.id,
+            name: item.exercise.name,
+            prep: timer.prepSeconds,
+            work: timer.workSeconds,
+            rest: timer.restSeconds,
+            cycles: timer.cycles,
+            sets: timer.sets,
+            restBetweenSets: timer.restBetweenSets,
+          });
+        })
+        .catch(() => setLoadingError("Не удалось загрузить таймер упражнения."));
+      return;
+    }
     if (!id) {
       setLoadingError("Таймер не указан.");
       return;
@@ -58,7 +82,7 @@ export const Timer = () => {
     timersApi.get(id)
       .then(setConfig)
       .catch(() => setLoadingError("Не удалось загрузить таймер. Возможно, он уже удалён."));
-  }, [id]);
+  }, [id, workoutId, itemId]);
 
   useEffect(() => {
     if (!("wakeLock" in navigator)) return;
@@ -122,7 +146,7 @@ export const Timer = () => {
     reset();
     // Возвращаемся туда, откуда пришли (главная, список…); если таймер открыт по прямой ссылке — к списку
     if (location.key !== "default") navigate(-1);
-    else navigate("/timer/list");
+    else navigate(listPath);
   };
   const startTimer = () => {
     if (soundEnabled) unlockAudio();
@@ -145,7 +169,7 @@ export const Timer = () => {
           <p className="timer-form-error" role={loadingError ? "alert" : undefined}>
             {loadingError || "Загружаем таймер…"}
           </p>
-          {loadingError && <button className="timer-primary" onClick={() => navigate("/timer/list")}>К списку таймеров</button>}
+          {loadingError && <button className="timer-primary" onClick={() => navigate(listPath)}>{workoutId ? "К тренировке" : "К списку таймеров"}</button>}
         </section>
       </div>
     );

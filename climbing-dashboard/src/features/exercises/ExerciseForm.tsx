@@ -44,7 +44,7 @@ export const ExerciseForm = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const backToList = (group = category) => navigate(`/workouts?group=${group}`);
+  const backToList = (group = category) => navigate(`/exercises?group=${group}`);
 
   useEffect(() => {
     if (!id) return;
