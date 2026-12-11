@@ -60,8 +60,8 @@ export const workoutsRepository = {
     });
   },
 
-  /** notesOf: чьи заметки отдавать (null — всех участников, для автора тренировки). */
-  findVisible(userId: string, workoutId: string, notesOf: string | null) {
+  /** Заметки личные: к каждому упражнению отдаём только заметки самого пользователя. */
+  findVisible(userId: string, workoutId: string) {
     return prisma.workout.findFirst({
       where: { id: workoutId, ...visibleTo(userId) },
       include: {
@@ -71,7 +71,7 @@ export const workoutsRepository = {
           include: {
             exercise: true,
             notes: {
-              where: notesOf ? { userId: notesOf } : {},
+              where: { userId },
               include: { user: { select: personSelect } },
               orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
             },

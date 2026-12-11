@@ -39,11 +39,7 @@ const invitePath = (code: string) => `/invites/${encodeURIComponent(code)}`;
 export const personName = ({ firstName, lastName }: Pick<Person, "firstName" | "lastName">) =>
   [firstName, lastName].filter(Boolean).join(" ");
 
-const botUrl = (import.meta.env.VITE_TELEGRAM_BOT_URL as string | undefined)?.replace(/\/$/, "");
-
-/** Ссылка открывает мини-приложение в Telegram и передаёт код через start_param. */
-export const inviteLink = (code: string) =>
-  botUrl ? `${botUrl}?startapp=join_${code}` : `${window.location.origin}/join/${code}`;
+export { inviteLink } from "../../shared/telegram/links";
 
 export const groupsApi = {
   async list(): Promise<{ coached: CoachedGroup[]; joined: JoinedGroup[] }> {

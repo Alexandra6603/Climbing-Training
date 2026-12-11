@@ -26,7 +26,7 @@ export type TimerParams = {
   restBetweenSets: number;
 };
 
-/** Заметка выполняющего: «12 декабря — 10 кг». Автор тренировки видит заметки всех, остальные — свои. */
+/** Личная заметка: «12 декабря — 10 кг». API отдаёт только заметки текущего пользователя. */
 export type WorkoutNote = {
   id: string;
   userId: string;

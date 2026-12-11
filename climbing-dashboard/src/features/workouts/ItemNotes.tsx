@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Trash2 } from "lucide-react";
 import { errorMessage } from "../../api/api";
-import { personName } from "../../api/groups/service";
 import { workoutsApi } from "../../api/workouts/service";
 import type { WorkoutNote } from "../../api/workouts/types";
-import { useAuth } from "../auth/useAuth";
 import { formatNoteDate, todayIso } from "./workoutFormat";
 
 type Props = {
@@ -16,7 +14,6 @@ type Props = {
 
 /** История заметок к упражнению: «12 ноября — 5 кг», «12 декабря — 10 кг». */
 export const ItemNotes = ({ workoutId, itemId, notes, onChange }: Props) => {
-  const { user } = useAuth();
   const [date, setDate] = useState(todayIso);
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
@@ -50,21 +47,16 @@ export const ItemNotes = ({ workoutId, itemId, notes, onChange }: Props) => {
 
   return (
     <div className="wk-notes">
-      <p className="wk-notes-title">Заметки</p>
+      <p className="wk-notes-title">Мои заметки <span>· видишь только ты</span></p>
       {notes.length > 0 && (
         <ul className="wk-notes-list">
           {notes.map((note) => (
             <li key={note.id}>
               <span className="wk-note-date">{formatNoteDate(note.date)}</span>
-              <span className="wk-note-text">
-                {note.userId !== user?.id && <strong>{personName(note.user)}: </strong>}
-                {note.text}
-              </span>
-              {note.userId === user?.id && (
-                <button type="button" className="timer-icon-button" aria-label="Удалить заметку" onClick={() => void remove(note)}>
-                  <Trash2 size={13} />
-                </button>
-              )}
+              <span className="wk-note-text">{note.text}</span>
+              <button type="button" className="timer-icon-button" aria-label="Удалить заметку" onClick={() => void remove(note)}>
+                <Trash2 size={13} />
+              </button>
             </li>
           ))}
         </ul>

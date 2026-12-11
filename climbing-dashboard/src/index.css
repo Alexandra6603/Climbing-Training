@@ -509,3 +509,4 @@ button, a { font: inherit; }
 .wk-empty-cta { justify-items: start; padding: 22px; }
 .wk-title-row { display: flex; align-items: center; gap: 12px; }
 .dash-group-new { border-style: dashed; }
+.wk-notes-title span { color: #6f7269; font-weight: 500; letter-spacing: 0; text-transform: none; }

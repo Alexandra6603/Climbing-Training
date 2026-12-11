@@ -55,7 +55,7 @@ async function requireAuthor(actorId: string, workoutId: string) {
   if (!workout) throw workoutNotFound();
   if (workout.createdById !== actorId) {
     // Не раскрываем, существует ли чужая тренировка, если её не видно.
-    if (!(await workoutsRepository.findVisible(actorId, workoutId, actorId))) throw workoutNotFound();
+    if (!(await workoutsRepository.findVisible(actorId, workoutId))) throw workoutNotFound();
     throw forbidden('Изменять тренировку может только её автор.');
   }
   return workout;
@@ -71,15 +71,12 @@ export const workoutsService = {
     }));
   },
 
-  /** Автор тренировки видит заметки всех участников, остальные — только свои. */
+  /** Заметки в ответе — только свои: тренер не видит заметки учеников. */
   async get(actorId: string, workoutId: string) {
-    const meta = await workoutsRepository.findMeta(workoutId);
-    if (!meta) throw workoutNotFound();
-    const isAuthor = meta.createdById === actorId;
-    const workout = await workoutsRepository.findVisible(actorId, workoutId, isAuthor ? null : actorId);
+    const workout = await workoutsRepository.findVisible(actorId, workoutId);
     if (!workout) throw workoutNotFound();
     const { _count, ...rest } = workout;
-    return { ...rest, exerciseCount: _count.exercises, canEdit: isAuthor };
+    return { ...rest, exerciseCount: _count.exercises, canEdit: workout.createdById === actorId };
   },
 
   async create(actor: Actor, target: TargetInput, fields: WorkoutFields) {
@@ -109,7 +106,7 @@ export const workoutsService = {
 
   /** Записать заметку может любой, кто видит тренировку; запись принадлежит ему. */
   async addNote(actorId: string, workoutId: string, itemId: string, date: Date, text: string) {
-    const workout = await workoutsRepository.findVisible(actorId, workoutId, actorId);
+    const workout = await workoutsRepository.findVisible(actorId, workoutId);
     if (!workout) throw workoutNotFound();
     if (!workout.exercises.some(({ id }) => id === itemId)) throw notFound('Упражнение не найдено в тренировке.');
     return workoutsRepository.addNote(itemId, actorId, date, text);

@@ -195,7 +195,7 @@ model StandardAttemptValue {
   @@id([attemptId, standardId])
 }
 
-/// Заметка выполняющего к упражнению тренировки: «12 декабря — 10 кг». У каждого участника свои.
+/// Личная заметка к упражнению тренировки: «12 декабря — 10 кг». Видит только её автор, тренер — нет.
 model WorkoutExerciseNote {
   id                String          @id @default(cuid())
   workoutExerciseId String

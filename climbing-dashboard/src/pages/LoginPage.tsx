@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowDownRight, ArrowUpRight, Check, Mountain, Send } from "lucide-react";
 import { useAuth } from "../features/auth/useAuth";
+import { peekPendingPath } from "../app/pendingPath";
+import { inviteCodeFromPath, inviteLink, telegramBotUrl } from "../shared/telegram/links";
 
-const telegramBotUrl = import.meta.env.VITE_TELEGRAM_BOT_URL;
 const highlights = ["Тренировки и прогресс в одном месте", "План под твои цели", "Всегда под рукой в Telegram"];
 
 export const LoginPage = () => {
@@ -11,6 +12,8 @@ export const LoginPage = () => {
   const navigate = useNavigate();
   const submitted = useRef(false);
   const [status, setStatus] = useState<'checking' | 'outside' | 'error'>('checking');
+  // Приглашение, открытое в обычном браузере: отправляем в Telegram вместе с кодом.
+  const inviteCode = inviteCodeFromPath(peekPendingPath());
 
   useEffect(() => {
     if (isLoading) return;
@@ -78,11 +81,14 @@ export const LoginPage = () => {
             <p className="panel-description">Авторизуйся через Telegram — это быстро, безопасно и удобно.</p>
 
             {status === 'checking' && <p className="telegram-button login-status" role="status">Проверяем авторизацию Telegram…</p>}
-            {status === 'outside' && (telegramBotUrl ? (
-              <a className="telegram-button" href={telegramBotUrl}>
-                <Send size={18} fill="currentColor" /><span>Открыть в Telegram</span><ArrowUpRight size={17} className="button-arrow" />
+            {status === 'outside' && inviteCode && (
+              <p className="setup-message" role="status">Тебя пригласили в группу. Вступить можно в Telegram — приглашение откроется там.</p>
+            )}
+            {status === 'outside' && (
+              <a className="telegram-button" href={inviteCode ? inviteLink(inviteCode) : telegramBotUrl}>
+                <Send size={18} fill="currentColor" /><span>{inviteCode ? 'Открыть приглашение в Telegram' : 'Открыть в Telegram'}</span><ArrowUpRight size={17} className="button-arrow" />
               </a>
-            ) : <p className="setup-message" role="status">Открой Crux через кнопку меню своего Telegram-бота.</p>)}
+            )}
             {status === 'error' && (
               <div className="auth-error" role="alert">
                 <p>Не удалось проверить вход. Убедись, что backend запущен и настроен.</p>
