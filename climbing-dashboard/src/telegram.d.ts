@@ -6,8 +6,15 @@ declare global {
       WebApp?: {
         initData: string;
         initDataUnsafe?: { start_param?: string };
+        version?: string;
         ready: () => void;
         expand: () => void;
+        isVersionAtLeast?: (version: string) => boolean;
+        setBackgroundColor?: (color: string) => void;
+        setHeaderColor?: (color: string) => void;
+        setBottomBarColor?: (color: string) => void;
+        disableVerticalSwipes?: () => void;
+        hideKeyboard?: () => void;
         openTelegramLink?: (url: string) => void;
       };
     };
