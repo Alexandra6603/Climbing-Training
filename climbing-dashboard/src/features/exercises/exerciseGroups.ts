@@ -1,13 +1,23 @@
 import { ChevronsUp, Dumbbell, Footprints, Hand, Target, type LucideIcon } from "lucide-react";
+import { getT } from "../../i18n/dictionaries";
 
-export type ExerciseGroup = { id: string; title: string; description: string; icon: LucideIcon };
+type GroupId = "FINGERS_CAMPUS" | "UPPER" | "BACK" | "CORE" | "LOWER";
+export type ExerciseGroup = { id: GroupId; readonly title: string; readonly description: string; icon: LucideIcon };
+
+/** Название и описание берутся на текущем языке в момент обращения. */
+const group = (id: GroupId, icon: LucideIcon): ExerciseGroup => ({
+  id,
+  icon,
+  get title() { return getT().exerciseGroups[id].title; },
+  get description() { return getT().exerciseGroups[id].description; },
+});
 
 export const exerciseGroups: ExerciseGroup[] = [
-  { id: "FINGERS_CAMPUS", title: "Висы · кампус", description: "Пальцевая сила и специальные упражнения на кампусборде.", icon: Hand },
-  { id: "UPPER", title: "Верх", description: "Руки, плечи и жимовые упражнения.", icon: Dumbbell },
-  { id: "BACK", title: "Спина", description: "Подтягивания и тяги.", icon: ChevronsUp },
-  { id: "CORE", title: "Пресс", description: "Кор: висы на ногах, скручивания, планки.", icon: Target },
-  { id: "LOWER", title: "Низ", description: "Ноги: приседания и прыжки.", icon: Footprints },
+  group("FINGERS_CAMPUS", Hand),
+  group("UPPER", Dumbbell),
+  group("BACK", ChevronsUp),
+  group("CORE", Target),
+  group("LOWER", Footprints),
 ];
 
 export const findExerciseGroup = (id: string | null | undefined) =>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../api/api';
 import { AuthContext, type AuthMethod, type User } from './auth-context';
 import { peekTelegramLinkCode } from '../../app/pendingPath';
+import type { Language } from '../../i18n/language';
 
 const SESSION_KEY = 'crux-session';
 const METHOD_KEY = 'crux-auth-method';
@@ -77,6 +78,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return data.user;
   }, []);
 
+  const saveLanguage = useCallback(async (language: Language) => {
+    const { data } = await api.put<{ user: User }>('/auth/language', { language });
+    setUser(data.user);
+    return data.user;
+  }, []);
+
   const logout = useCallback(async () => {
     await api.post('/auth/logout').catch(() => undefined);
     sessionStorage.removeItem(SESSION_KEY);
@@ -86,7 +93,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, authMethod, isLoading, loginWithTelegram, linkTelegram, loginWithPassword, registerWithPassword, resetPassword, loginAsLocalDev, chooseProfileType, logout }}>
+    <AuthContext.Provider value={{ user, authMethod, isLoading, loginWithTelegram, linkTelegram, loginWithPassword, registerWithPassword, resetPassword, loginAsLocalDev, chooseProfileType, saveLanguage, logout }}>
       {children}
     </AuthContext.Provider>
   );

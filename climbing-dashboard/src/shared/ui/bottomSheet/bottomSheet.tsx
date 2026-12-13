@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode, type TouchEvent } from "react";
 import { X } from "lucide-react";
 import "./bottomSheet.css";
+import { useT } from "../../../i18n/useI18n";
 
 interface BottomSheetProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ export function BottomSheet({
   children,
 }: BottomSheetProps) {
   const [dragOffset, setDragOffset] = useState(0);
+  const t = useT();
   const touchStartY = useRef<number | null>(null);
   const dragDistance = useRef(0);
 
@@ -53,13 +55,13 @@ export function BottomSheet({
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
           onTouchCancel={onTouchEnd}
-          aria-label="Потяните вниз, чтобы закрыть"
+          aria-label={t.sheet.dragToClose}
         />
 
         {title && (
           <div className="sheet-header">
             <h3 className="sheet-title">{title}</h3>
-            <button type="button" className="sheet-close" onClick={onClose} aria-label="Закрыть">
+            <button type="button" className="sheet-close" onClick={onClose} aria-label={t.common.close}>
               <X size={20} />
             </button>
           </div>

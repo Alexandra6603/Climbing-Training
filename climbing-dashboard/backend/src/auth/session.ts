@@ -24,6 +24,7 @@ export function publicUser(user: {
   lastName: string | null;
   photoUrl: string | null;
   profileType: string | null;
+  language: string | null;
   isAdmin: boolean;
 }) {
   return {
@@ -33,6 +34,7 @@ export function publicUser(user: {
     lastName: user.lastName,
     photoUrl: user.photoUrl,
     profileType: user.profileType,
+    language: user.language,
     isAdmin: user.isAdmin,
   };
 }

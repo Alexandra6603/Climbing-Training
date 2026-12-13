@@ -11,6 +11,7 @@ import { errorHandler } from './http/errors.js';
 import { warnIfMailMisconfigured } from './mail/mailer.js';
 import { analyticsRouter } from './routes/analytics.route.js';
 import { adminRouter } from './routes/admin.route.js';
+import { localizeResponses } from './i18n/localize.middleware.js';
 
 const app = express();
 const allowedOrigins = new Set([
@@ -22,9 +23,10 @@ app.use(cors({
     if (!origin || allowedOrigins.has(origin)) return callback(null, true);
     return callback(new Error('Origin is not allowed by CORS'));
   },
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept-Language'],
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
 }));
+app.use(localizeResponses);
 app.use(express.json());
 
 

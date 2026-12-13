@@ -9,6 +9,7 @@ import type { RepsTarget, TimerParams, WorkoutItem, WorkoutTarget } from "../../
 import { useAuth } from "../auth/useAuth";
 import { exerciseGroups } from "../exercises/exerciseGroups";
 import { dateOnly, exerciseParams, repsTargetFields, timerFields, workoutAudience } from "./workoutFormat";
+import { useI18n } from "../../i18n/useI18n";
 
 type TimerDraft = Record<keyof TimerParams, string>;
 type TargetDraft = Record<keyof RepsTarget, string>;
@@ -78,6 +79,9 @@ export const WorkoutForm = () => {
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { t: dict, locale } = useI18n();
+  const t = dict.workouts;
+  const tc = dict.common;
   const editing = Boolean(id);
   const isTrainer = user?.profileType === "TRAINER";
 
@@ -93,7 +97,7 @@ export const WorkoutForm = () => {
   const [audience, setAudience] = useState("");
   const [catalog, setCatalog] = useState<Exercise[]>([]);
   const [groups, setGroups] = useState<CoachedGroup[]>([]);
-  const [category, setCategory] = useState(exerciseGroups[0].id);
+  const [category, setCategory] = useState<string>(exerciseGroups[0].id);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -131,19 +135,19 @@ export const WorkoutForm = () => {
     }
     Promise.all(requests)
       .catch((loadError) => setError(loadError instanceof Error && loadError.message === "readonly"
-        ? "Изменять тренировку может только её автор."
-        : errorMessage(loadError, "Не удалось загрузить данные.")))
+        ? t.readonly
+        : errorMessage(loadError, t.loadDataFailed)))
       .finally(() => setLoading(false));
-  }, [id, editing, isTrainer, user?.id]);
+  }, [id, editing, isTrainer, user?.id, t]);
 
   const students = useMemo(() => {
     const byId = new Map(groups.flatMap(({ members }) => members).map((member) => [member.id, member]));
-    return [...byId.values()].sort((a, b) => personName(a).localeCompare(personName(b), "ru"));
-  }, [groups]);
+    return [...byId.values()].sort((a, b) => personName(a).localeCompare(personName(b), locale));
+  }, [groups, locale]);
 
   const matches = catalog
     .filter((exercise) => (query.trim() ? true : exercise.category === category))
-    .filter((exercise) => exercise.name.toLocaleLowerCase("ru").includes(query.trim().toLocaleLowerCase("ru")));
+    .filter((exercise) => exercise.name.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)));
 
   const move = (index: number, shift: number) => setItems((current) => {
     const next = [...current];
@@ -157,13 +161,13 @@ export const WorkoutForm = () => {
     const invalidTimers = items.filter((item) => item.exercise.format === "TIMER" && !parseTimerDraft(item.timer));
     const invalidTargets = items.filter((item) => item.exercise.format !== "TIMER" && parseTargetDraft(item.target, item.exercise.withWeight) === undefined);
     setInvalidKeys(new Set([...invalidTimers, ...invalidTargets].map(({ key }) => key)));
-    const names = (list: Item[]) => list.map(({ exercise }) => `«${exercise.name}»`).join(", ");
+    const names = (list: Item[]) => list.map(({ exercise }) => tc.quote(exercise.name)).join(", ");
     if (invalidTimers.length) {
-      setError(`Задай все параметры таймера: ${names(invalidTimers)}. Работа — от 1 сек, циклов и сетов — от 1.`);
+      setError(t.invalidTimers(names(invalidTimers)));
       return;
     }
     if (invalidTargets.length) {
-      setError(`Проверь задание: ${names(invalidTargets)}. Подходы и повторения — целые от 1, вес — число, например 12,5.`);
+      setError(t.invalidTargets(names(invalidTargets)));
       return;
     }
     const input = {
@@ -184,36 +188,36 @@ export const WorkoutForm = () => {
       const workout = id ? await workoutsApi.update(id, input) : await workoutsApi.create(parseTarget(target), input);
       navigate(`/workouts/${workout.id}`, { replace: true });
     } catch (saveError) {
-      setError(errorMessage(saveError, "Не удалось сохранить тренировку."));
+      setError(errorMessage(saveError, t.saveFailed));
       setSaving(false);
     }
   };
 
-  if (loading) return <div className="timer-form-page">Загружаем…</div>;
+  if (loading) return <div className="timer-form-page">{tc.loading}</div>;
 
   return (
     <section className="timer-form-page exercise-form-page wk-form-page">
-      <button type="button" className="timer-form-back" onClick={() => navigate(-1)}><ArrowLeft size={16} /> Назад</button>
-      <p className="timer-eyebrow">ТРЕНИРОВКА</p>
-      <h1 className="timer-form-title">{editing ? "Редактировать тренировку" : "Новая тренировка"}</h1>
+      <button type="button" className="timer-form-back" onClick={() => navigate(-1)}><ArrowLeft size={16} /> {tc.back}</button>
+      <p className="timer-eyebrow">{t.formEyebrow}</p>
+      <h1 className="timer-form-title">{editing ? t.editTitle : t.newWorkout}</h1>
 
       <form className="timer-form" onSubmit={save}>
         {error && <p className="timer-form-error" role="alert">{error}</p>}
 
         {editing ? (
-          <p className="wk-panel-hint">Для кого: <strong>{audience}</strong></p>
+          <p className="wk-panel-hint">{t.forWhom}: <strong>{audience}</strong></p>
         ) : isTrainer && (
           <label className="timer-field">
-            <span>Для кого</span>
+            <span>{t.forWhom}</span>
             <select className="wk-select" value={target} onChange={(event) => setTarget(event.target.value)}>
-              <option value="SELF">Для себя</option>
+              <option value="SELF">{t.forSelf}</option>
               {groups.length > 0 && (
-                <optgroup label="Группа целиком">
+                <optgroup label={t.wholeGroup}>
                   {groups.map((group) => <option key={group.id} value={`GROUP:${group.id}`}>{group.name}</option>)}
                 </optgroup>
               )}
               {students.length > 0 && (
-                <optgroup label="Индивидуально ученику">
+                <optgroup label={t.individually}>
                   {students.map((student) => <option key={student.id} value={`USER:${student.id}`}>{personName(student)}</option>)}
                 </optgroup>
               )}
@@ -223,22 +227,22 @@ export const WorkoutForm = () => {
 
         <div className="timer-form-grid">
           <label className="timer-field">
-            <span>Название</span>
-            <input type="text" value={name} onChange={(event) => setName(event.target.value)} placeholder="Например, пальцы + ОФП" maxLength={100} required />
+            <span>{t.name}</span>
+            <input type="text" value={name} onChange={(event) => setName(event.target.value)} placeholder={t.namePlaceholder} maxLength={100} required />
           </label>
           <label className="timer-field">
-            <span>Дата <small>· необязательно</small></span>
+            <span>{t.date} <small>{t.optional}</small></span>
             <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
           </label>
         </div>
 
         <label className="timer-field">
-          <span>Заметка <small>· необязательно</small></span>
-          <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} maxLength={2000} placeholder="Цель тренировки, разминка, на что обратить внимание" />
+          <span>{t.note} <small>{t.optional}</small></span>
+          <textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} maxLength={2000} placeholder={t.notePlaceholder} />
         </label>
 
         <fieldset className="exercise-form-fieldset">
-          <legend>Упражнения · {items.length}</legend>
+          <legend>{t.exercisesLegend(items.length)}</legend>
           {items.length ? (
             <ol className="wk-items">
               {items.map((item, index) => (
@@ -247,7 +251,7 @@ export const WorkoutForm = () => {
                   <div className="wk-item-body">
                     <strong>{item.exercise.name}</strong>
                     {item.exercise.format !== "TIMER" && (
-                      <div className="wk-timer-grid" role="group" aria-label={`Задание для «${item.exercise.name}»`}>
+                      <div className="wk-timer-grid" role="group" aria-label={t.targetFor(item.exercise.name)}>
                         {repsTargetFields.filter(({ key }) => key !== "weightKg" || item.exercise.withWeight).map(({ key, label, decimal }) => (
                           <label key={key} className="wk-timer-field">
                             <span>{label}</span>
@@ -263,7 +267,7 @@ export const WorkoutForm = () => {
                       </div>
                     )}
                     {item.exercise.format === "TIMER" && (
-                      <div className="wk-timer-grid" role="group" aria-label={`Таймер для «${item.exercise.name}»`}>
+                      <div className="wk-timer-grid" role="group" aria-label={t.timerFor(item.exercise.name)}>
                         {timerFields.map(({ key, label }) => (
                           <label key={key} className="wk-timer-field">
                             <span>{label}</span>
@@ -283,24 +287,24 @@ export const WorkoutForm = () => {
                       className="wk-item-note-input"
                       value={item.note}
                       onChange={(event) => updateItem(item.key, (entry) => ({ ...entry, note: event.target.value }))}
-                      placeholder="Комментарий: зацеп, темп, техника…"
+                      placeholder={t.commentPlaceholder}
                       maxLength={300}
-                      aria-label={`Комментарий к «${item.exercise.name}»`}
+                      aria-label={t.commentFor(item.exercise.name)}
                     />
                   </div>
                   <div className="wk-item-actions">
-                    <button type="button" className="timer-icon-button" aria-label="Выше" disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={14} /></button>
-                    <button type="button" className="timer-icon-button" aria-label="Ниже" disabled={index === items.length - 1} onClick={() => move(index, 1)}><ArrowDown size={14} /></button>
-                    <button type="button" className="timer-icon-button" aria-label="Убрать" onClick={() => setItems((current) => current.filter(({ key }) => key !== item.key))}><X size={14} /></button>
+                    <button type="button" className="timer-icon-button" aria-label={t.moveUp} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={14} /></button>
+                    <button type="button" className="timer-icon-button" aria-label={t.moveDown} disabled={index === items.length - 1} onClick={() => move(index, 1)}><ArrowDown size={14} /></button>
+                    <button type="button" className="timer-icon-button" aria-label={t.remove} onClick={() => setItems((current) => current.filter(({ key }) => key !== item.key))}><X size={14} /></button>
                   </div>
                 </li>
               ))}
             </ol>
-          ) : <p className="wk-panel-hint">Добавь упражнения из каталога ниже.</p>}
+          ) : <p className="wk-panel-hint">{t.addFromCatalog}</p>}
         </fieldset>
 
         <fieldset className="exercise-form-fieldset">
-          <legend>Каталог</legend>
+          <legend>{t.catalog}</legend>
           <div className="exercise-form-options exercise-form-groups">
             {exerciseGroups.map(({ id: groupId, title, icon: Icon }) => (
               <button type="button" key={groupId} className={`exercise-form-option${!query.trim() && category === groupId ? " is-active" : ""}`} onClick={() => { setCategory(groupId); setQuery(""); }}>
@@ -310,7 +314,7 @@ export const WorkoutForm = () => {
           </div>
           <label className="exercise-search wk-picker-search">
             <Search size={17} aria-hidden="true" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Поиск по всем упражнениям" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.searchAll} />
             <span>{matches.length}</span>
           </label>
           <ul className="wk-picker">
@@ -318,19 +322,19 @@ export const WorkoutForm = () => {
               <li key={exercise.id}>
                 <button type="button" className="wk-picker-item" onClick={() => addExercise(exercise)}>
                   <span><strong>{exercise.name}</strong>{exerciseParams(exercise) && <small>{exerciseParams(exercise)}</small>}</span>
-                  {exercise.userId && <span className="exercise-own-badge">Моё</span>}
+                  {exercise.userId && <span className="exercise-own-badge">{t.mine}</span>}
                   <Plus size={16} aria-hidden="true" />
                 </button>
               </li>
             ))}
-            {!matches.length && <li className="wk-panel-hint">Ничего не найдено.</li>}
+            {!matches.length && <li className="wk-panel-hint">{t.nothingFound}</li>}
           </ul>
         </fieldset>
 
         <div className="timer-form-actions">
-          <button type="button" className="timer-reset" onClick={() => navigate(-1)}>Отмена</button>
+          <button type="button" className="timer-reset" onClick={() => navigate(-1)}>{tc.cancel}</button>
           <button type="submit" className="timer-primary" disabled={saving || !name.trim()}>
-            {saving ? "Сохраняем…" : editing ? "Сохранить изменения" : "Создать тренировку"}
+            {saving ? tc.saving : editing ? t.saveChanges : t.create}
           </button>
         </div>
       </form>

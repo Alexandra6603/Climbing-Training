@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ChevronRight, Plus, UsersRound } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { errorMessage } from "../../api/api";
 import { groupsApi, personName, type CoachedGroup, type JoinedGroup } from "../../api/groups/service";
 import { useAuth } from "../auth/useAuth";
-import { pluralize } from "../../utils/pluralize";
+import { useT } from "../../i18n/useI18n";
 
-const membersLabel = (count: number) => `${count} ${pluralize(count, ["участник", "участника", "участников"])}`;
 
 export const Groups = () => {
   const { user } = useAuth();
@@ -16,21 +15,23 @@ export const Groups = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const t = useT().groups;
+  const membersLabel = t.membersCount;
 
-  const load = () => groupsApi.list()
+  const load = useCallback(() => groupsApi.list()
     .then(({ coached: own, joined: memberOf }) => { setCoached(own); setJoined(memberOf); })
-    .catch((loadError) => setError(errorMessage(loadError, "Не удалось загрузить группы.")))
-    .finally(() => setLoading(false));
+    .catch((loadError) => setError(errorMessage(loadError, t.loadListFailed)))
+    .finally(() => setLoading(false)), [t]);
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [load]);
 
   const leave = async (group: JoinedGroup) => {
-    if (!user || !window.confirm(`Выйти из группы «${group.name}»? Тренировки группы перестанут показываться.`)) return;
+    if (!user || !window.confirm(t.confirmLeave(group.name))) return;
     try {
       await groupsApi.removeMember(group.id, user.id);
       setJoined((current) => current.filter(({ id }) => id !== group.id));
     } catch (leaveError) {
-      setError(errorMessage(leaveError, "Не удалось выйти из группы."));
+      setError(errorMessage(leaveError, t.leaveFailed));
     }
   };
 
@@ -38,24 +39,24 @@ export const Groups = () => {
     <section className="exercise-library">
       <header className="exercise-library-header">
         <div>
-          <p className="exercise-library-eyebrow">{isTrainer ? "ТРЕНЕР" : "СКАЛОЛАЗ"}</p>
-          <h1>Группы</h1>
+          <p className="exercise-library-eyebrow">{isTrainer ? t.eyebrowTrainer : t.eyebrowClimber}</p>
+          <h1>{t.title}</h1>
           <p className="exercise-library-intro">
             {isTrainer
-              ? "Создай группу и отправь ученикам ссылку-приглашение."
-              : "Группы тренеров, в которых ты состоишь. Чтобы вступить, попроси у тренера ссылку."}
+              ? t.introTrainer
+              : t.introClimber}
           </p>
         </div>
         {isTrainer && (
           <button type="button" className="exercise-add-button" onClick={() => navigate("/groups/new")}>
-            <Plus size={16} aria-hidden="true" /> Новая группа
+            <Plus size={16} aria-hidden="true" /> {t.newGroup}
           </button>
         )}
       </header>
 
       {error && <p className="timer-form-error" role="alert">{error}</p>}
 
-      {loading ? <div className="exercise-empty">Загружаем группы…</div> : (
+      {loading ? <div className="exercise-empty">{t.loadingList}</div> : (
         <>
           {isTrainer && (
             coached.length ? (
@@ -76,16 +77,16 @@ export const Groups = () => {
             ) : (
               <div className="wk-panel wk-empty-cta">
                 <span className="wk-card-icon"><UsersRound size={20} /></span>
-                <p className="wk-panel-title">Пока нет групп</p>
-                <p className="wk-panel-hint">Создай группу, пригласи учеников по ссылке и назначай тренировки всей группе или каждому отдельно.</p>
-                <button type="button" className="timer-primary" onClick={() => navigate("/groups/new")}>Создать первую группу</button>
+                <p className="wk-panel-title">{t.noGroups}</p>
+                <p className="wk-panel-hint">{t.noGroupsHint}</p>
+                <button type="button" className="timer-primary" onClick={() => navigate("/groups/new")}>{t.createFirst}</button>
               </div>
             )
           )}
 
           {(!isTrainer || joined.length > 0) && (
             <>
-              {isTrainer && <h2 className="wk-section-title">Я участник</h2>}
+              {isTrainer && <h2 className="wk-section-title">{t.memberOf}</h2>}
               {joined.length ? (
                 <ul className="wk-list">
                   {joined.map((group) => (
@@ -93,13 +94,13 @@ export const Groups = () => {
                       <span className="wk-card-icon"><UsersRound size={18} /></span>
                       <Link className="wk-card-body" to={`/groups/${group.id}`}>
                         <strong>{group.name}</strong>
-                        <small>Тренер: {personName(group.trainer)} · {membersLabel(group.memberCount)}</small>
+                        <small>{t.trainerMeta(personName(group.trainer), membersLabel(group.memberCount))}</small>
                       </Link>
-                      <button type="button" className="timer-reset wk-small-button" onClick={() => void leave(group)}>Выйти</button>
+                      <button type="button" className="timer-reset wk-small-button" onClick={() => void leave(group)}>{t.leave}</button>
                     </li>
                   ))}
                 </ul>
-              ) : <div className="exercise-empty">Ты пока не состоишь ни в одной группе.</div>}
+              ) : <div className="exercise-empty">{t.notMember}</div>}
             </>
           )}
         </>

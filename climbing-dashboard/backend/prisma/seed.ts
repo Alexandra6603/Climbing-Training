@@ -6,21 +6,21 @@ const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter });
 
 const standards = [
-  { id: 'deadHangLeft', name: 'Dead hang L', unit: 'kg' },
-  { id: 'deadHangRight', name: 'Dead hang R', unit: 'kg' },
-  { id: 'pinchLeft', name: 'Pinch L', unit: 'kg' },
-  { id: 'pinchRight', name: 'Pinch R', unit: 'kg' },
-  { id: 'hang7sec', name: 'Hang 7 seconds', unit: 'kg' },
-  { id: 'hang7to3', name: 'Hang 7x3', unit: 'rep' },
-  { id: 'weightedPullUps', name: 'Weighted pull ups', unit: 'kg' },
-  { id: 'pushUps', name: 'Push ups', unit: 'rep' },
-  { id: 'plank', name: 'Plank/Hold', unit: 'sec' },
-  { id: 'jump', name: 'Jump', unit: 'cm' },
-  { id: 'hang', name: 'Hang', unit: 'sec' },
-  { id: 'pullUps', name: 'Pull ups', unit: 'rep' },
-  { id: 'boxSplit', name: 'Box split', unit: 'cm' },
-  { id: 'KneeToWall', name: 'Knee to wall', unit: 'cm' },
-  { id: 'shoulderMob', name: 'Shoulder mobility', unit: 'cm' },
+  { id: 'deadHangLeft', name: 'Вис на пальцах, левая', nameEn: 'Dead hang, left', unit: 'kg' },
+  { id: 'deadHangRight', name: 'Вис на пальцах, правая', nameEn: 'Dead hang, right', unit: 'kg' },
+  { id: 'pinchLeft', name: 'Щипок, левая', nameEn: 'Pinch, left', unit: 'kg' },
+  { id: 'pinchRight', name: 'Щипок, правая', nameEn: 'Pinch, right', unit: 'kg' },
+  { id: 'hang7sec', name: 'Вис 7 сек с весом', nameEn: '7-second weighted hang', unit: 'kg' },
+  { id: 'hang7to3', name: 'Вис 7/3', nameEn: 'Hang 7/3', unit: 'rep' },
+  { id: 'weightedPullUps', name: 'Подтягивания с весом', nameEn: 'Weighted pull-ups', unit: 'kg' },
+  { id: 'pushUps', name: 'Отжимания', nameEn: 'Push-ups', unit: 'rep' },
+  { id: 'plank', name: 'Планка', nameEn: 'Plank', unit: 'sec' },
+  { id: 'jump', name: 'Прыжок', nameEn: 'Jump', unit: 'cm' },
+  { id: 'hang', name: 'Вис на время', nameEn: 'Timed hang', unit: 'sec' },
+  { id: 'pullUps', name: 'Подтягивания', nameEn: 'Pull-ups', unit: 'rep' },
+  { id: 'boxSplit', name: 'Поперечный шпагат', nameEn: 'Box split', unit: 'cm' },
+  { id: 'KneeToWall', name: 'Колено к стене', nameEn: 'Knee to wall', unit: 'cm' },
+  { id: 'shoulderMob', name: 'Подвижность плеч', nameEn: 'Shoulder mobility', unit: 'cm' },
 ];
 
 const timers = [
@@ -34,21 +34,21 @@ const removedExerciseIds = ['crane', 'karate', 'sunCircles', 'farmerWalk', 'hamm
 const exercises = [
   {
     id: 'halfCrimp20', format: 'TIMER', withWeight: true, category: 'FINGERS_CAMPUS', name: '20% Халф кримп',
-    description: 'Жим кистью из открытого в закрытый хват. Нагрузка рассчитывается от норматива Dead Hang.',
+    description: 'Жим кистью из открытого в закрытый хват. Нагрузка рассчитывается от норматива «Вис на пальцах».',
     workSeconds: 30, restSeconds: 10, cycles: 6, sets: 2, restBetweenSets: 120,
     loadPercent: 20, loadStandardLeft: 'deadHangLeft', loadStandardRight: 'deadHangRight',
     edgeSizeMm: '20–25', sortOrder: 1,
   },
   {
     id: 'halfCrimp50', format: 'TIMER', withWeight: true, category: 'FINGERS_CAMPUS', name: '50% Халф кримп',
-    description: 'Нагрузка рассчитывается от норматива Dead Hang.',
+    description: 'Нагрузка рассчитывается от норматива «Вис на пальцах».',
     workSeconds: 7, restSeconds: 5, cycles: 16, sets: 3, restBetweenSets: 120,
     loadPercent: 50, loadStandardLeft: 'deadHangLeft', loadStandardRight: 'deadHangRight',
     edgeSizeMm: '20', sortOrder: 2,
   },
   {
     id: 'halfCrimp70', format: 'TIMER', withWeight: true, category: 'FINGERS_CAMPUS', name: '70% Халф кримп',
-    description: 'Нагрузка рассчитывается от норматива Dead Hang.',
+    description: 'Нагрузка рассчитывается от норматива «Вис на пальцах».',
     workSeconds: 5, restSeconds: 5, cycles: 12, sets: 2, restBetweenSets: 180,
     loadPercent: 70, loadStandardLeft: 'deadHangLeft', loadStandardRight: 'deadHangRight',
     edgeSizeMm: '20', sortOrder: 3,
@@ -61,7 +61,7 @@ const exercises = [
   },
   {
     id: 'pinch50', format: 'TIMER', withWeight: true, category: 'FINGERS_CAMPUS', name: '50% щипки',
-    description: 'Щипок 5 см. Нагрузка рассчитывается от норматива Pinch.',
+    description: 'Щипок 5 см. Нагрузка рассчитывается от норматива «Щипок».',
     workSeconds: 7, restSeconds: 5, cycles: 12, sets: 2, restBetweenSets: 180,
     loadPercent: 50, loadStandardLeft: 'pinchLeft', loadStandardRight: 'pinchRight',
     edgeSizeMm: '50', sortOrder: 5,
@@ -114,7 +114,7 @@ const exercises = [
   { id: 'sideBoatBall', format: 'TIMER', withWeight: true, category: 'CORE', name: 'Боковая лодка с мячом', sortOrder: 10 },
   { id: 'plankClimberSteps', format: 'TIMER', withWeight: false, category: 'CORE', name: 'Планка: скалолаз + шаги', sortOrder: 11 },
   { id: 'plankShoulderTapSide', format: 'TIMER', withWeight: false, category: 'CORE', name: 'Планка: касания плеча + боковая', sortOrder: 12 },
-  { id: 'bodyHold', format: 'TIMER', withWeight: false, category: 'CORE', name: 'Body hold', description: 'Удержание лодочки на спине.', sortOrder: 13 },
+  { id: 'bodyHold', format: 'TIMER', withWeight: false, category: 'CORE', name: 'Лодочка на спине', description: 'Статичное удержание лодочки (body hold).', sortOrder: 13 },
   { id: 'sideBends', format: 'REPS', withWeight: true, category: 'CORE', name: 'Боковые наклоны', description: 'С гантелью.', sortOrder: 14 },
   // LOWER
   { id: 'bulgarianSplitSquat', format: 'REPS', withWeight: true, category: 'LOWER', name: 'Болгарские приседания', description: 'Усложнённый вариант — на босу.', sortOrder: 1 },
@@ -131,18 +131,74 @@ const exercises = [
   { id: 'weightedJumpSquat', format: 'REPS', withWeight: true, category: 'LOWER', name: 'Выпрыгивания из приседа с весом', sortOrder: 12 },
 ];
 
+/** Английские тексты каталога. Ключ — id упражнения; русские тексты лежат в самом упражнении. */
+const exerciseEn: Record<string, { nameEn: string; descriptionEn?: string; repetitionsEn?: string; footSupportEn?: string }> = {
+  halfCrimp20: { nameEn: '20% half crimp', descriptionEn: 'Finger curls from an open to a closed grip. Load is based on your dead hang standard.' },
+  halfCrimp50: { nameEn: '50% half crimp', descriptionEn: 'Load is based on your dead hang standard.' },
+  halfCrimp70: { nameEn: '70% half crimp', descriptionEn: 'Load is based on your dead hang standard.' },
+  passivesPinchCampus: { nameEn: 'Slopers + 50% pinches', descriptionEn: 'Campus slopers: move from 80 mm to 110 mm with a foot on the rung.', footSupportEn: 'Foot on the rung' },
+  pinch50: { nameEn: '50% pinches', descriptionEn: '5 cm pinch. Load is based on your pinch standard.' },
+  campusSequential: { nameEn: 'Campus: alternating moves', descriptionEn: '1–4(5) from a flag or by matching. One move at a time, 5 times per hand.', repetitionsEn: '5 times per hand', footSupportEn: 'Feet on the rung' },
+  campusBothHands: { nameEn: 'Campus: 1–3–4(5) with both hands', descriptionEn: 'Both hands at once, starting from both feet.', footSupportEn: 'From both feet' },
+  campusMatch: { nameEn: 'Campus: matching 1–4(5)', descriptionEn: 'Matching hands, starting from both feet.', footSupportEn: 'From both feet' },
+  bicepsCurlReverse: { nameEn: 'Reverse-grip barbell curl' },
+  bicepsCurl: { nameEn: 'Barbell biceps curl' },
+  dumbbellShoulderPress: { nameEn: 'Dumbbell shoulder press' },
+  frontLateralDeltRaise: { nameEn: 'Dumbbell front and lateral raise' },
+  rearDeltRaise: { nameEn: 'Dumbbell rear delt raise' },
+  pushUpsClassic: { nameEn: 'Push-ups' },
+  pushUpsNarrow: { nameEn: 'Close-grip push-ups' },
+  pushUpsWide: { nameEn: 'Wide push-ups' },
+  scapularPushUps: { nameEn: 'Scapular push-ups' },
+  bandPullUps: { nameEn: 'Band-assisted pull-ups' },
+  pullUpsWideNarrow: { nameEn: 'Pull-ups: wide + close grip' },
+  pullUpsClassicReverse: { nameEn: 'Pull-ups: overhand + underhand grip' },
+  scapularPullUps: { nameEn: 'Scapular pull-ups' },
+  facePull: { nameEn: 'Face pull' },
+  latPullTwoHands: { nameEn: 'Two-arm lat pulldown' },
+  hangingLegRaise: { nameEn: 'Hanging straight-leg raise', descriptionEn: 'Easier option: lying down.' },
+  lyingLegRaiseBent: { nameEn: 'Lying leg raise, other leg bent at 90°' },
+  hangingSideTouches: { nameEn: 'Hanging side toe touches' },
+  supportedCrunches: { nameEn: 'Crunches with feet supported' },
+  obliqueCrunches: { nameEn: 'Oblique crunches' },
+  situps: { nameEn: 'Sit-ups' },
+  diagonalFold: { nameEn: 'Diagonal V-up' },
+  boatTwist: { nameEn: 'Russian twist', descriptionEn: 'Can be done with a ball.' },
+  boatBall: { nameEn: 'Boat hold with a ball' },
+  sideBoatBall: { nameEn: 'Side boat hold with a ball' },
+  plankClimberSteps: { nameEn: 'Plank: mountain climbers + steps' },
+  plankShoulderTapSide: { nameEn: 'Plank: shoulder taps + side plank' },
+  bodyHold: { nameEn: 'Body hold', descriptionEn: 'Static hollow body hold on your back.' },
+  sideBends: { nameEn: 'Side bends', descriptionEn: 'With a dumbbell.' },
+  bulgarianSplitSquat: { nameEn: 'Bulgarian split squat', descriptionEn: 'Harder option: on a BOSU.' },
+  sideSquatsSupported: { nameEn: 'Supported side squats' },
+  wallSitDumbbell: { nameEn: 'Wall sit with a dumbbell' },
+  boxJumpTwoLegs: { nameEn: 'Two-leg box jumps' },
+  boxJumpOneLeg: { nameEn: 'Single-leg box jumps' },
+  broadJump: { nameEn: 'Broad jumps' },
+  stepUpJump: { nameEn: 'Step-up jumps' },
+  jumpLunges: { nameEn: 'Jump lunges' },
+  bosuPlyoJumps: { nameEn: 'Plyometric BOSU jumps' },
+  singleLegZigzag: { nameEn: 'Single-leg zigzag hops' },
+  jumpToBar: { nameEn: 'Jump to bar', descriptionEn: 'With both hands; harder option: one hand.' },
+  weightedJumpSquat: { nameEn: 'Weighted jump squats' },
+};
+
 async function main() {
   for (const standard of standards) {
     await prisma.standard.upsert({
       where: { id: standard.id },
       create: standard,
-      update: { name: standard.name, unit: standard.unit },
+      update: { name: standard.name, nameEn: standard.nameEn, unit: standard.unit },
     });
   }
 
   await prisma.exercise.deleteMany({ where: { id: { in: removedExerciseIds }, userId: null } });
 
-  for (const exercise of exercises) {
+  for (const base of exercises) {
+    const translation = exerciseEn[base.id];
+    if (!translation) throw new Error(`Нет английского перевода для упражнения ${base.id}`);
+    const exercise = { ...base, ...translation };
     await prisma.exercise.upsert({
       where: { id: exercise.id },
       create: exercise,

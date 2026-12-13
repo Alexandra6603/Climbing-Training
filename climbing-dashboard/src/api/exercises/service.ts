@@ -1,4 +1,5 @@
 import { api } from "../api";
+import { localizeExercise } from "../../i18n/localizeData";
 
 export type ExerciseFormat = "REPS" | "TIMER";
 
@@ -36,12 +37,12 @@ const exercisePath = (exerciseId: string) => `/exercises/${encodeURIComponent(ex
 export const exercisesApi = {
   async list(category = "FINGERS_CAMPUS"): Promise<Exercise[]> {
     const { data } = await api.get<Exercise[]>("/exercises", { params: { category } });
-    return data;
+    return data.map(localizeExercise);
   },
 
   async get(exerciseId: string): Promise<Exercise> {
     const { data } = await api.get<Exercise>(exercisePath(exerciseId));
-    return data;
+    return localizeExercise(data);
   },
 
   async create(exercise: ExerciseInput): Promise<Exercise> {

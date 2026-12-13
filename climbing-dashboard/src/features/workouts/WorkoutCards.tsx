@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { WorkoutSummary } from "../../api/workouts/types";
 import { useAuth } from "../auth/useAuth";
 import { dateOnly, exercisesLabel, formatWorkoutDate, todayIso, workoutAudience } from "./workoutFormat";
+import { getT } from "../../i18n/dictionaries";
 
 /** Делит тренировки на предстоящие (ближайшие сверху), без даты и прошедшие (свежие сверху). */
 const sections = (workouts: WorkoutSummary[]) => {
@@ -12,10 +13,11 @@ const sections = (workouts: WorkoutSummary[]) => {
   const undated = workouts.filter(({ date }) => !date);
   const past = workouts.filter(({ date }) => date && dateOnly(date)! < today)
     .sort((a, b) => b.date!.localeCompare(a.date!));
+  const t = getT().workouts;
   return [
-    { title: "Предстоящие", items: upcoming },
-    { title: "Без даты", items: undated },
-    { title: "Прошедшие", items: past },
+    { title: t.upcoming, items: upcoming },
+    { title: t.noDate, items: undated },
+    { title: t.past, items: past },
   ].filter(({ items }) => items.length);
 };
 

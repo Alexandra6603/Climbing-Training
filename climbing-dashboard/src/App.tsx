@@ -29,6 +29,8 @@ import { ChooseRolePage } from "./pages/ChooseRolePage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { AnalyticsTracker } from "./app/AnalyticsTracker";
+import { LanguageSync } from "./app/LanguageSync";
+import { useI18n } from "./i18n/useI18n";
 
 type AppRoute = {
   path: string;
@@ -101,10 +103,13 @@ const renderRoutes = (routes: AppRoute[]) =>
   });
 
   function App() {
+    // При смене языка страницы перемонтируются: тексты, даты и числа пересчитываются целиком.
+    const { language } = useI18n();
     return (
       <AuthProvider>
         <AnalyticsTracker />
-        <Routes>
+        <LanguageSync />
+        <Routes key={language}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />

@@ -3,6 +3,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../features/auth/useAuth";
 import type { User } from "../features/auth/auth-context";
 import { clearPendingPath, peekPendingPath, rememberPendingPath } from "./pendingPath";
+import { useT } from '../i18n/useI18n';
 
 type Props = {
   children: ReactNode;
@@ -12,10 +13,11 @@ type Props = {
 
 export const ProtectedRoute = ({ children, roles }: Props) => {
   const { user, isLoading } = useAuth();
+  const t = useT();
   const location = useLocation();
 
   if (isLoading) {
-    return <div className="auth-loading" role="status">Загружаем профиль…</div>;
+    return <div className="auth-loading" role="status">{t.protectedRoute.loadingProfile}</div>;
   }
 
   if (!user) {

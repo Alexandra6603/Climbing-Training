@@ -6,6 +6,10 @@ import { resetPasswordMessage, verifyEmailMessage } from '../mail/templates.js';
 import { PROVIDER_PASSWORD, normalizeEmail, validatePassword } from './identities.js';
 import { hashPassword } from './password.js';
 import { hashSessionToken } from './session.js';
+import { isLanguage, type Language } from '../i18n/language.js';
+
+/** Язык письма: выбранный в профиле, иначе язык запроса. */
+const mailLanguage = (stored: string | null, fallback: Language): Language => (isLanguage(stored) ? stored : fallback);
 
 export const PURPOSE_VERIFY = 'VERIFY_EMAIL';
 export const PURPOSE_RESET = 'RESET_PASSWORD';
@@ -64,7 +68,7 @@ async function consumeToken(token: unknown, purpose: Purpose, now: Date) {
 
 export type VerificationResult = 'sent' | 'cooldown' | 'verified' | 'missing';
 
-export async function sendVerificationEmail(emailInput: unknown, now = new Date()): Promise<VerificationResult> {
+export async function sendVerificationEmail(emailInput: unknown, now = new Date(), language: Language = 'ru'): Promise<VerificationResult> {
   const email = normalizeEmail(emailInput);
   if (!email) return 'missing';
   const identity = await findPasswordIdentity(email);
@@ -72,26 +76,26 @@ export async function sendVerificationEmail(emailInput: unknown, now = new Date(
   if (identity.verifiedAt) return 'verified';
   const token = await issueToken(identity.id, PURPOSE_VERIFY, now);
   if (!token) return 'cooldown';
-  await sendMail(verifyEmailMessage(email, identity.user.firstName, `${appUrl()}/verify-email?token=${token}`));
+  await sendMail(verifyEmailMessage(email, identity.user.firstName, `${appUrl()}/verify-email?token=${token}`, mailLanguage(identity.user.language, language)));
   return 'sent';
 }
 
 /** «Прислать письмо ещё раз» из профиля. */
-export async function resendVerificationForUser(userId: string, now = new Date()) {
+export async function resendVerificationForUser(userId: string, now = new Date(), language: Language = 'ru') {
   const identity = await prisma.userIdentity.findFirst({ where: { userId, provider: PROVIDER_PASSWORD } });
   if (!identity) return 'missing' as const;
-  return sendVerificationEmail(identity.providerId, now);
+  return sendVerificationEmail(identity.providerId, now, language);
 }
 
 /** Молча ничего не делает для неизвестной почты: ответ не должен выдавать, кто зарегистрирован. */
-export async function requestPasswordReset(emailInput: unknown, now = new Date()) {
+export async function requestPasswordReset(emailInput: unknown, now = new Date(), language: Language = 'ru') {
   const email = normalizeEmail(emailInput);
   if (!email) return;
   const identity = await findPasswordIdentity(email);
   if (!identity) return;
   const token = await issueToken(identity.id, PURPOSE_RESET, now);
   if (!token) return;
-  await sendMail(resetPasswordMessage(email, `${appUrl()}/reset-password?token=${token}`));
+  await sendMail(resetPasswordMessage(email, `${appUrl()}/reset-password?token=${token}`, mailLanguage(identity.user.language, language)));
 }
 
 export async function verifyEmail(token: unknown, now = new Date()) {

@@ -4,19 +4,19 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../features/auth/useAuth';
 import { DEV_ROLE_KEY } from '../features/auth/AuthContext';
 import { Settings, Mountain, Menu, X, LogOut, Repeat } from "lucide-react";
+import { useT } from '../i18n/useI18n';
 
 type Props = {
   children: ReactNode;
 };
 
 const navItems = [
-  { to: '/dashboard', label: 'Главная' },
-  { to: '/workouts', label: 'Тренировки' },
-  { to: '/exercises', label: 'Упражнения' },
-  { to: '/groups', label: 'Группы' },
-  { to: '/standards', label: 'Нормативы' },
-  { to: '/timer', label: 'Таймер' },
-  // { to: '/goals', label: 'Goals' },
+  { to: '/dashboard', key: 'dashboard' },
+  { to: '/workouts', key: 'workouts' },
+  { to: '/exercises', key: 'exercises' },
+  { to: '/groups', key: 'groups' },
+  { to: '/standards', key: 'standards' },
+  { to: '/timer', key: 'timer' },
 ] as const;
 
 const isLocalDev = import.meta.env.DEV && ['localhost', '127.0.0.1'].includes(window.location.hostname);
@@ -31,6 +31,7 @@ export const Layout = ({ children }: Props) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, authMethod, logout } = useAuth();
+  const t = useT();
   // В Telegram выход бессмысленен: мини-приложение сразу войдёт снова. Выйти можно только из входа по почте.
   const canLogout = authMethod === 'password';
   const otherDevRole = user?.profileType === 'TRAINER' ? 'CLIMBER' : 'TRAINER';
@@ -57,15 +58,15 @@ export const Layout = ({ children }: Props) => {
     <div className="app-shell dark">
       <header className="app-header">
         <div className="app-header-inner">
-          <a className="app-brand" href="/dashboard" aria-label="Crux — главная">
+          <a className="app-brand" href="/dashboard" aria-label={t.nav.home}>
             <span className="app-brand-mark"><Mountain size={18} strokeWidth={2.5} /></span>
             <span>crux<span>.</span></span>
           </a>
 
           <nav className="app-nav">
-            {navItems.map(({ to, label }) => (
+            {navItems.map(({ to, key }) => (
               <NavLink key={to} to={to} className={navLinkClass} onClick={() => setSettingsOpen(false)}>
-                {label}
+                {t.nav[key]}
               </NavLink>
             ))}
           </nav>
@@ -73,7 +74,7 @@ export const Layout = ({ children }: Props) => {
           <button
             onClick={() => setSettingsOpen((prev) => !prev)}
             className="app-settings-button"
-            aria-label="Открыть настройки"
+            aria-label={t.nav.openSettings}
             aria-expanded={settingsOpen}
           >
             <Settings className="w-5 h-5" />
@@ -82,7 +83,7 @@ export const Layout = ({ children }: Props) => {
           <button
             onClick={() => setMenuOpen((prev) => !prev)}
             className="app-menu-button"
-            aria-label={menuOpen ? 'Закрыть меню' : 'Открыть меню'}
+            aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={menuOpen}
             aria-controls="app-mobile-menu"
           >
@@ -91,18 +92,18 @@ export const Layout = ({ children }: Props) => {
 
           {settingsOpen && (
             <div className="app-settings-menu">
-              <span className="app-settings-label">АККАУНТ</span>
+              <span className="app-settings-label">{t.nav.account}</span>
               <NavLink to="/settings" className="app-menu-item" onClick={() => setSettingsOpen(false)}>
-                Настройки
+                {t.nav.settings}
               </NavLink>
               {isLocalDev && (
                 <button onClick={() => void switchDevRole()} className="app-logout-button">
-                  Войти как {otherDevRole === 'TRAINER' ? 'тренер' : 'скалолаз'} (dev)
+                  {t.nav.devSwitch(otherDevRole)}
                 </button>
               )}
               {canLogout && (
                 <button onClick={logout} className="app-logout-button">
-                  Выйти из аккаунта
+                  {t.nav.logout}
                 </button>
               )}
             </div>
@@ -114,27 +115,27 @@ export const Layout = ({ children }: Props) => {
             <div className="app-mobile-backdrop" onClick={() => setMenuOpen(false)} />
             <div id="app-mobile-menu" className="app-mobile-menu">
               <nav className="app-mobile-nav">
-                {navItems.map(({ to, label }) => (
+                {navItems.map(({ to, key }) => (
                   <NavLink key={to} to={to} className={mobileLinkClass} onClick={() => setMenuOpen(false)}>
-                    {label}
+                    {t.nav[key]}
                   </NavLink>
                 ))}
               </nav>
               <div className="app-mobile-footer">
                 <NavLink to="/settings" className="app-mobile-logout app-mobile-item" onClick={() => setMenuOpen(false)}>
                   <Settings size={18} />
-                  Настройки
+                  {t.nav.settings}
                 </NavLink>
                 {isLocalDev && (
                   <button onClick={() => { setMenuOpen(false); void switchDevRole(); }} className="app-mobile-logout app-mobile-dev-switch">
                     <Repeat size={18} />
-                    Войти как {otherDevRole === 'TRAINER' ? 'тренер' : 'скалолаз'} (dev)
+                    {t.nav.devSwitch(otherDevRole)}
                   </button>
                 )}
                 {canLogout && (
                   <button onClick={logout} className="app-mobile-logout">
                     <LogOut size={18} />
-                    Выйти из аккаунта
+                    {t.nav.logout}
                   </button>
                 )}
               </div>

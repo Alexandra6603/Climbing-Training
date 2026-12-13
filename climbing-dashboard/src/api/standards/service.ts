@@ -1,5 +1,6 @@
 import type { Standard, StandardsAttempt } from "./types";
 import { api } from "../api";
+import { localizeStandard } from "../../i18n/localizeData";
 
 export interface StandardsApi {
   getStandards: () => Promise<Standard[]>; //get
@@ -14,8 +15,8 @@ export interface StandardsApi {
 
 export const standardsApi: StandardsApi = {
   async getStandards() {
-    const response = await api.get("/standards");
-    return response.data;
+    const response = await api.get<Standard[]>("/standards");
+    return response.data.map(localizeStandard);
   },
 
   async getStandardsAttempts(userId?: string) {

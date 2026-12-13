@@ -1,5 +1,6 @@
 import { api } from "../api";
 import type { Workout, WorkoutInput, WorkoutNote, WorkoutSummary, WorkoutTarget } from "./types";
+import { localizeWorkout } from "../../i18n/localizeData";
 
 const workoutPath = (workoutId: string) => `/workouts/${encodeURIComponent(workoutId)}`;
 
@@ -10,15 +11,15 @@ export const workoutsApi = {
   },
   async get(workoutId: string): Promise<Workout> {
     const { data } = await api.get<Workout>(workoutPath(workoutId));
-    return data;
+    return localizeWorkout(data);
   },
   async create(target: WorkoutTarget, workout: WorkoutInput): Promise<Workout> {
     const { data } = await api.post<Workout>("/workouts", { ...workout, target });
-    return data;
+    return localizeWorkout(data);
   },
   async update(workoutId: string, workout: WorkoutInput): Promise<Workout> {
     const { data } = await api.put<Workout>(workoutPath(workoutId), workout);
-    return data;
+    return localizeWorkout(data);
   },
   async delete(workoutId: string) {
     await api.delete(workoutPath(workoutId));

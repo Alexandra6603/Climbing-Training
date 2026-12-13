@@ -7,27 +7,30 @@ import type { Workout, WorkoutNote } from "../../api/workouts/types";
 import { ItemNotes } from "./ItemNotes";
 import { useAuth } from "../auth/useAuth";
 import { exerciseParams, exercisesLabel, formatRepsTarget, formatTimer, formatWorkoutDate, itemTimer, workoutAudience } from "./workoutFormat";
+import { useT } from "../../i18n/useI18n";
 
 export const WorkoutView = () => {
   const { id = "" } = useParams<{ id: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const t = useT().workouts;
+  const tc = useT().common;
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     workoutsApi.get(id)
       .then(setWorkout)
-      .catch((loadError) => setError(errorMessage(loadError, "Не удалось загрузить тренировку.")));
-  }, [id]);
+      .catch((loadError) => setError(errorMessage(loadError, t.loadFailed)));
+  }, [id, t]);
 
   const remove = async () => {
-    if (!workout || !window.confirm(`Удалить тренировку «${workout.name}»?`)) return;
+    if (!workout || !window.confirm(t.confirmDelete(workout.name))) return;
     try {
       await workoutsApi.delete(workout.id);
       navigate("/workouts", { replace: true });
     } catch (deleteError) {
-      setError(errorMessage(deleteError, "Не удалось удалить тренировку."));
+      setError(errorMessage(deleteError, t.deleteFailed));
     }
   };
 
@@ -36,9 +39,9 @@ export const WorkoutView = () => {
     exercises: current.exercises.map((item) => (item.id === itemId ? { ...item, notes } : item)),
   });
 
-  const back = <button type="button" className="timer-form-back" onClick={() => navigate(-1)}><ArrowLeft size={16} /> Назад</button>;
+  const back = <button type="button" className="timer-form-back" onClick={() => navigate(-1)}><ArrowLeft size={16} /> {tc.back}</button>;
   if (!workout) {
-    return <section className="exercise-library">{back}{error ? <p className="timer-form-error" role="alert">{error}</p> : <div className="exercise-empty">Загружаем…</div>}</section>;
+    return <section className="exercise-library">{back}{error ? <p className="timer-form-error" role="alert">{error}</p> : <div className="exercise-empty">{tc.loading}</div>}</section>;
   }
 
   return (
@@ -52,14 +55,14 @@ export const WorkoutView = () => {
         </div>
         {workout.canEdit && (
           <div className="wk-actions">
-            <button type="button" className="timer-icon-button" aria-label="Редактировать" onClick={() => navigate(`/workouts/${workout.id}/edit`)}><Pencil size={15} /></button>
-            <button type="button" className="timer-icon-button" aria-label="Удалить" onClick={() => void remove()}><Trash2 size={15} /></button>
+            <button type="button" className="timer-icon-button" aria-label={tc.edit} onClick={() => navigate(`/workouts/${workout.id}/edit`)}><Pencil size={15} /></button>
+            <button type="button" className="timer-icon-button" aria-label={tc.delete} onClick={() => void remove()}><Trash2 size={15} /></button>
           </div>
         )}
       </header>
 
       {error && <p className="timer-form-error" role="alert">{error}</p>}
-      {workout.note && <div className="wk-panel"><p className="wk-panel-title">Заметка</p><p className="wk-note">{workout.note}</p></div>}
+      {workout.note && <div className="wk-panel"><p className="wk-panel-title">{t.note}</p><p className="wk-note">{workout.note}</p></div>}
 
       {workout.exercises.length ? (
         <ol className="exercise-list exercise-list-catalog">
@@ -75,7 +78,7 @@ export const WorkoutView = () => {
                   {timer && (
                     <div className="exercise-card-actions">
                       <button type="button" className="exercise-add-button wk-timer-start" onClick={() => navigate(`/workouts/${workout.id}/timer/${item.id}`)}>
-                        <Play size={14} /> Таймер
+                        <Play size={14} /> {t.timer}
                       </button>
                     </div>
                   )}
@@ -83,17 +86,17 @@ export const WorkoutView = () => {
                 {item.note && <p className="exercise-card-description wk-item-note">{item.note}</p>}
                 {item.exercise.description && <p className="exercise-card-description">{item.exercise.description}</p>}
                 <div className="exercise-card-meta">
-                  <span className="exercise-detail-chip exercise-format-chip">{item.exercise.format === "TIMER" ? "По таймеру" : "На повторы"}</span>
+                  <span className="exercise-detail-chip exercise-format-chip">{item.exercise.format === "TIMER" ? t.byTimer : t.forReps}</span>
                   {timer && <span className="exercise-detail-chip exercise-load-chip">{formatTimer(timer)}</span>}
                   {params && <span className="exercise-detail-chip exercise-load-chip">{params}</span>}
-                  {item.exercise.withWeight && <span className="exercise-detail-chip">С отягощением</span>}
+                  {item.exercise.withWeight && <span className="exercise-detail-chip">{t.weighted}</span>}
                 </div>
                 <ItemNotes workoutId={workout.id} itemId={item.id} notes={item.notes} onChange={(notes) => setNotes(item.id, notes)} />
               </li>
             );
           })}
         </ol>
-      ) : <div className="exercise-empty">В тренировке пока нет упражнений.</div>}
+      ) : <div className="exercise-empty">{t.noExercises}</div>}
     </section>
   );
 };

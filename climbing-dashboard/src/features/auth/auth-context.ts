@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { Language } from '../../i18n/language';
 
 export type User = {
   id: string;
@@ -7,6 +8,8 @@ export type User = {
   lastName: string | null;
   photoUrl: string | null;
   profileType: 'CLIMBER' | 'TRAINER' | null;
+  /** null — язык ещё не выбран, интерфейс определяет его сам. */
+  language: Language | null;
   isAdmin: boolean;
 };
 
@@ -24,6 +27,7 @@ export type AuthContextType = {
   registerWithPassword: (input: { email: string; password: string; firstName: string }) => Promise<User>;
   loginAsLocalDev: () => Promise<User>;
   chooseProfileType: (profileType: 'CLIMBER' | 'TRAINER') => Promise<User>;
+  saveLanguage: (language: Language) => Promise<User>;
   logout: () => Promise<void>;
 };
 

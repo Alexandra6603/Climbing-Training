@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { setCurrentLanguage } from "../../i18n/language";
 import type { Exercise } from "../../api/exercises/service";
 import type { Person } from "../../api/groups/service";
 import type { WorkoutItem, WorkoutSummary } from "../../api/workouts/types";
@@ -7,9 +8,11 @@ import {
   dateOnly,
   exerciseParams,
   exercisesLabel,
+  formatRepsTarget,
   formatTimer,
   formatWorkoutDate,
   itemTimer,
+  timerFields,
   workoutAudience,
 } from "./workoutFormat";
 
@@ -126,5 +129,26 @@ describe("даты", () => {
   it("formatWorkoutDate не сдвигает дату из-за часового пояса", () => {
     expect(formatWorkoutDate("2026-12-11T00:00:00.000Z")).toContain("11 декабря");
     expect(formatWorkoutDate(null)).toBe("Без даты");
+  });
+});
+
+describe("английский интерфейс", () => {
+  afterEach(() => setCurrentLanguage("ru"));
+
+  it("подписи, даты и числа переключаются вместе с языком", () => {
+    setCurrentLanguage("en");
+    expect(exercisesLabel(1)).toBe("1 exercise");
+    expect(exercisesLabel(3)).toBe("3 exercises");
+    expect(formatTimer(timer)).toBe("7/3 s × 6 × 3 sets · rest 180 s");
+    expect(formatWorkoutDate("2026-12-11T00:00:00.000Z")).toContain("11 December");
+    expect(formatWorkoutDate(null)).toBe("No date");
+    expect(formatRepsTarget({ targetSets: null, targetReps: 1, targetWeightKg: 12.5 })).toBe("1 rep · from 12.5 kg");
+    expect(timerFields[0].label).toBe("Prep, s");
+  });
+
+  it("подписи полей берутся на языке в момент обращения", () => {
+    expect(timerFields[0].label).toBe("Подготовка, сек");
+    setCurrentLanguage("en");
+    expect(timerFields[0].label).toBe("Prep, s");
   });
 });

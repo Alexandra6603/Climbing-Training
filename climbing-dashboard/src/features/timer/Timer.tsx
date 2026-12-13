@@ -6,10 +6,11 @@ import { getTimerStatusLabel, type TimerConfig } from "./types";
 import { timersApi } from "../../api/timers/service";
 import { workoutsApi } from "../../api/workouts/service";
 import { itemTimer } from "../workouts/workoutFormat";
+import { useT } from "../../i18n/useI18n";
 
 const fallbackConfig: TimerConfig = {
   prep: 10, work: 20, rest: 10, cycles: 8, sets: 1, restBetweenSets: 60,
-  id: "", name: "Таймер",
+  id: "", name: "",
 };
 
 const playTone = (
@@ -36,6 +37,8 @@ const playTone = (
 
 export const Timer = () => {
   const navigate = useNavigate();
+  const t = useT().timer;
+  const tc = useT().common;
   const location = useLocation();
   // /timer/workout/:id — сохранённый таймер; /workouts/:workoutId/timer/:itemId — упражнение тренировки.
   const { id, workoutId, itemId } = useParams<{ id: string; workoutId: string; itemId: string }>();
@@ -72,17 +75,17 @@ export const Timer = () => {
             restBetweenSets: timer.restBetweenSets,
           });
         })
-        .catch(() => setLoadingError("Не удалось загрузить таймер упражнения."));
+        .catch(() => setLoadingError(t.loadItemFailed));
       return;
     }
     if (!id) {
-      setLoadingError("Таймер не указан.");
+      setLoadingError(t.notSpecified);
       return;
     }
     timersApi.get(id)
       .then(setConfig)
-      .catch(() => setLoadingError("Не удалось загрузить таймер. Возможно, он уже удалён."));
-  }, [id, workoutId, itemId]);
+      .catch(() => setLoadingError(t.loadFailed));
+  }, [id, workoutId, itemId, t]);
 
   useEffect(() => {
     if (!("wakeLock" in navigator)) return;
@@ -167,9 +170,9 @@ export const Timer = () => {
       <div className="timer-screen">
         <section className="timer-card">
           <p className="timer-form-error" role={loadingError ? "alert" : undefined}>
-            {loadingError || "Загружаем таймер…"}
+            {loadingError || t.loading}
           </p>
-          {loadingError && <button className="timer-primary" onClick={() => navigate(listPath)}>{workoutId ? "К тренировке" : "К списку таймеров"}</button>}
+          {loadingError && <button className="timer-primary" onClick={() => navigate(listPath)}>{workoutId ? t.toWorkout : t.toList}</button>}
         </section>
       </div>
     );
@@ -177,16 +180,16 @@ export const Timer = () => {
 
   return (
     <div className="timer-screen">
-      <section className="timer-card" aria-label="Таймер тренировки">
+      <section className="timer-card" aria-label={t.cardLabel}>
         <button type="button" onClick={goBack} className="timer-back">
-          <ArrowLeft size={16} /> Назад
+          <ArrowLeft size={16} /> {tc.back}
         </button>
         <button
           type="button"
           className="timer-sound-toggle"
-          aria-label={soundEnabled ? "Отключить звук" : "Включить звук"}
+          aria-label={soundEnabled ? t.muteSound : t.unmuteSound}
           aria-pressed={soundEnabled}
-          title={soundEnabled ? "Звук включён" : "Звук выключен"}
+          title={soundEnabled ? t.soundOn : t.soundOff}
           onClick={() => {
             if (!soundEnabled) unlockAudio();
             setSoundEnabled((enabled) => !enabled);
@@ -194,22 +197,22 @@ export const Timer = () => {
         >
           {soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
         </button>
-        <p className="timer-eyebrow">ИНТЕРВАЛЬНАЯ ТРЕНИРОВКА</p>
-        <h1 className="timer-title">{config.name || "Таймер"}</h1>
+        <p className="timer-eyebrow">{t.eyebrow}</p>
+        <h1 className="timer-title">{config.name || t.defaultName}</h1>
         <div className={`timer-status${isPaused ? " is-paused" : ""} phase-${phase}`}>
-          {phase === "idle" ? "Готов к старту" : getTimerStatusLabel({ phase, isPaused })}
+          {getTimerStatusLabel({ phase, isPaused })}
         </div>
 
         <div className={`timer-count phase-${phase}`} aria-live="polite">{phase === "idle" ? config.prep : timeLeft}</div>
-        <div className="timer-unit">СЕКУНД</div>
+        <div className="timer-unit">{t.seconds}</div>
 
         <div className="timer-counters">
           <div className="timer-counter">
-            <span className="timer-counter-label">Цикл</span>
+            <span className="timer-counter-label">{t.cycle}</span>
             <span className="timer-counter-value"><strong>{currentCycle}</strong>/{totalCycles}</span>
           </div>
           <div className="timer-counter">
-            <span className="timer-counter-label">Сет</span>
+            <span className="timer-counter-label">{t.set}</span>
             <span className="timer-counter-value"><strong>{currentSet}</strong>/{totalSets}</span>
           </div>
         </div>
@@ -219,13 +222,13 @@ export const Timer = () => {
 
         <div className="timer-controls">
           {phase === "idle" || phase === "finished" ? (
-            <button onClick={startTimer} className="timer-primary">{phase === "finished" ? "Начать снова" : "Начать тренировку"}</button>
+            <button onClick={startTimer} className="timer-primary">{phase === "finished" ? t.startAgain : t.start}</button>
           ) : isPaused ? (
-            <button onClick={resumeTimer} className="timer-primary">Продолжить</button>
+            <button onClick={resumeTimer} className="timer-primary">{t.resume}</button>
           ) : (
-            <button onClick={pause} className="timer-primary">Пауза</button>
+            <button onClick={pause} className="timer-primary">{t.pause}</button>
           )}
-          <button onClick={reset} className="timer-reset">Сброс</button>
+          <button onClick={reset} className="timer-reset">{t.reset}</button>
         </div>
       </section>
     </div>

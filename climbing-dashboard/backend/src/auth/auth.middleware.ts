@@ -4,7 +4,7 @@ import { hashSessionToken, publicUser } from './session.js';
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   const match = req.header('authorization')?.match(/^Bearer\s+(.+)$/i);
-  if (!match) return res.status(401).json({ message: 'Authentication required' });
+  if (!match) return res.status(401).json({ message: 'Нужно войти в аккаунт.' });
 
   const session = await prisma.authSession.findUnique({
     where: { tokenHash: hashSessionToken(match[1]) },
@@ -13,7 +13,7 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
 
   if (!session || session.expiresAt <= new Date()) {
     if (session) await prisma.authSession.delete({ where: { tokenHash: session.tokenHash } });
-    return res.status(401).json({ message: 'Session expired' });
+    return res.status(401).json({ message: 'Сессия истекла. Войди заново.' });
   }
 
   req.authUser = publicUser(session.user);

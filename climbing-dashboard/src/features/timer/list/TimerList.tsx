@@ -1,12 +1,14 @@
 // import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CirclePlay, Pencil, Plus, Trash2 } from "lucide-react";
-import { pluralize } from "../../../utils/pluralize";
 import { useEffect, useState } from "react";
 import { timersApi, type TimerRecord } from "../../../api/timers/service";
+import { useT } from "../../../i18n/useI18n";
 
 export const TimerList = () => {
   const navigate = useNavigate();
+  const t = useT().timer;
+  const tc = useT().common;
 
   const [timers, setTimers] = useState<TimerRecord[]>([]);
   const [pendingDelete, setPendingDelete] = useState<TimerRecord | null>(null);
@@ -18,9 +20,9 @@ export const TimerList = () => {
   useEffect(() => {
     timersApi.list()
       .then(setTimers)
-      .catch(() => setError("Не удалось загрузить таймеры. Попробуй обновить страницу."))
+      .catch(() => setError(t.listLoadFailed))
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
 
   const openSheet = (timer: TimerRecord) => {
     setPendingDelete(timer);
@@ -51,7 +53,7 @@ export const TimerList = () => {
       setTimers((current) => current.filter((timer) => timer.id !== pendingDelete.id));
       closeSheet();
     } catch {
-      setError("Не удалось удалить таймер. Попробуй ещё раз.");
+      setError(t.deleteFailed);
       closeSheet();
     }
   };
@@ -60,64 +62,64 @@ export const TimerList = () => {
     <div className="timer-list-page">
       <header className="timer-list-header">
         <div>
-          <p className="timer-eyebrow">ТВОЙ ПЛАН</p>
-          <h1 className="timer-list-title">Таймеры</h1>
-          <p className="timer-list-subtitle">Интервалы для силовой и выносливостной тренировки.</p>
+          <p className="timer-eyebrow">{t.listEyebrow}</p>
+          <h1 className="timer-list-title">{t.listTitle}</h1>
+          <p className="timer-list-subtitle">{t.listSubtitle}</p>
         </div>
         <button
           className="timer-add-button"
           onClick={() => navigate("/timer/add")}
         >
-          <Plus size={16} /> Добавить тренировку
+          <Plus size={16} /> {t.add}
         </button>
       </header>
 
-      {loading && <div className="timer-list-empty">Загружаем таймеры…</div>}
+      {loading && <div className="timer-list-empty">{t.listLoading}</div>}
       {error && <p className="timer-form-error" role="alert">{error}</p>}
       {!loading && !error && <div className="timer-list-grid">
         {timers.map((timer) => (
           <article key={timer.id} className="timer-list-card">
             <div className="timer-list-card-head">
               <div>
-                <span className="timer-list-label">ИНТЕРВАЛЬНЫЙ ТАЙМЕР</span>
+                <span className="timer-list-label">{t.intervalTimer}</span>
                 <h2>{timer.name}</h2>
               </div>
               <div className="timer-list-actions">
                 <button 
                   onClick={() => {goToTimerWorkout(timer)}}
                   className="timer-icon-button timer-icon-primary"
-                  aria-label={`Запустить ${timer.name}`}>
+                  aria-label={t.startNamed(timer.name ?? "")}>
                   <CirclePlay size={17}/>
                 </button>
                 <button className="timer-icon-button"
-                  aria-label={`Изменить ${timer.name}`}
+                  aria-label={t.editNamed(timer.name ?? "")}
                   onClick={() => navigate(`/timer/edit/${timer.id}`)}>
                   <Pencil size={16}/>
                 </button>
                 <button 
                   className="timer-icon-button timer-icon-danger"
                   onClick={() => openSheet(timer)}
-                  aria-label={`Удалить ${timer.name}`}>
+                  aria-label={t.deleteNamed(timer.name ?? "")}>
                   <Trash2 size={16}/>
                 </button>
               </div>
             </div>
             <div className="timer-list-details">
-              <div><span>Подготовка</span><strong>{timer.prep} сек</strong></div>
-              <div><span>Работа</span><strong>{timer.work} сек</strong></div>
-              <div><span>Отдых</span><strong>{timer.rest} сек</strong></div>
-              <div><span>Между сетами</span><strong>{timer.restBetweenSets} сек</strong></div>
+              <div><span>{t.prep}</span><strong>{t.secondsShort(timer.prep)}</strong></div>
+              <div><span>{t.work}</span><strong>{t.secondsShort(timer.work)}</strong></div>
+              <div><span>{t.rest}</span><strong>{t.secondsShort(timer.rest)}</strong></div>
+              <div><span>{t.betweenSets}</span><strong>{t.secondsShort(timer.restBetweenSets)}</strong></div>
             </div>
             <div className="timer-list-footer">
-              <span>{timer.cycles} {pluralize(timer.cycles, ['цикл', 'цикла', 'циклов'])}</span>
-              <span>{timer.sets} {pluralize(timer.sets, ['сет', 'сета', 'сетов'])}</span>
+              <span>{t.cyclesCount(timer.cycles)}</span>
+              <span>{t.setsCount(timer.sets)}</span>
             </div>
           </article>
         ))}
       </div>}
 
       {!loading && !error && timers.length === 0 && (
-        <div className="timer-list-empty">Пока нет тренировок. Добавь свой первый интервальный таймер.</div>
+        <div className="timer-list-empty">{t.empty}</div>
       )}
 
       {isMounted && (
@@ -137,7 +139,7 @@ export const TimerList = () => {
       <div className="timer-sheet-handle" />
 
       <div className="timer-sheet-title">
-        Удалить «{pendingDelete?.name}»?
+        {t.confirmDelete(pendingDelete?.name ?? "")}
       </div>
 
       <div className="timer-sheet-actions">
@@ -145,14 +147,14 @@ export const TimerList = () => {
           onClick={() => void deleteTimer()}
           className="timer-sheet-delete"
         >
-          Удалить
+          {tc.delete}
         </button>
 
         <button
           onClick={closeSheet}
           className="timer-sheet-cancel"
         >
-          Отмена
+          {tc.cancel}
         </button>
       </div>
     </div>

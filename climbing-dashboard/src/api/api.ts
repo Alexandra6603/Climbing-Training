@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getLanguage } from "../i18n/language";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? "http://localhost:3000",
@@ -7,6 +8,8 @@ export const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = sessionStorage.getItem("crux-session");
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  // Сервер отвечает ошибками и шлёт письма на языке интерфейса.
+  config.headers["Accept-Language"] = getLanguage();
   return config;
 });
 

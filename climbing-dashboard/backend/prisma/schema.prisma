@@ -9,7 +9,9 @@ datasource db {
 
 model Standard {
   id     String @id
+  /// Название по-русски; nameEn — по-английски (интерфейс выбирает по языку пользователя).
   name   String
+  nameEn String?
   unit   String
 
   values StandardAttemptValue[]
@@ -22,6 +24,11 @@ model Exercise {
   category          String
   name              String
   description       String?
+  /// Английские версии текстов каталога. У личных упражнений пустые — их показываем как ввёл автор.
+  nameEn            String?
+  descriptionEn     String?
+  repetitionsEn     String?
+  footSupportEn     String?
   /// REPS — на повторы, TIMER — по таймеру (работа/отдых)
   format            String   @default("REPS")
   withWeight        Boolean  @default(false)
@@ -59,6 +66,8 @@ model User {
   lastName    String?
   photoUrl    String?
   profileType String?
+  /// Язык интерфейса и писем: "ru" | "en". null — ещё не выбран, интерфейс берёт язык Telegram/браузера.
+  language    String?
   isAdmin     Boolean       @default(false)
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt

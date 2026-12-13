@@ -3,17 +3,21 @@ import { ArrowLeft, Link2, UserPlus, UsersRound } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { errorMessage } from "../../api/api";
 import { groupsApi } from "../../api/groups/service";
+import { useT } from "../../i18n/useI18n";
 
-const steps = [
-  { icon: UsersRound, text: "Назови группу — например, «Сборная» или «Новички, вторник»." },
-  { icon: Link2, text: "Отправь ученикам ссылку-приглашение со страницы группы." },
-  { icon: UserPlus, text: "Ученики открывают её в Telegram и видят тренировки группы." },
-];
+const stepIcons = [
+  { icon: UsersRound, key: "step1" },
+  { icon: Link2, key: "step2" },
+  { icon: UserPlus, key: "step3" },
+] as const;
 
 /** Создание группы (/groups/new) и переименование (/groups/:id/edit). Только для тренера. */
 export const GroupForm = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const t = useT().groups;
+  const tc = useT().common;
+  const steps = stepIcons.map(({ icon, key }) => ({ icon, text: t[key] }));
   const editing = Boolean(id);
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(editing);
@@ -27,9 +31,9 @@ export const GroupForm = () => {
         if (group.role !== "TRAINER") throw new Error("not trainer");
         setName(group.name);
       })
-      .catch(() => setError("Группа не найдена или ты не её тренер."))
+      .catch(() => setError(t.notYours))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, t]);
 
   const back = () => navigate(id ? `/groups/${id}` : "/groups");
 
@@ -48,28 +52,28 @@ export const GroupForm = () => {
         navigate(`/groups/${group.id}`, { replace: true });
       }
     } catch (saveError) {
-      setError(errorMessage(saveError, "Не удалось сохранить группу."));
+      setError(errorMessage(saveError, t.saveFailed));
       setSaving(false);
     }
   };
 
-  if (loading) return <div className="timer-form-page">Загружаем группу…</div>;
+  if (loading) return <div className="timer-form-page">{t.loading}</div>;
 
   return (
     <section className="timer-form-page exercise-form-page">
-      <button type="button" className="timer-form-back" onClick={back}><ArrowLeft size={16} /> {id ? "К группе" : "К группам"}</button>
-      <p className="timer-eyebrow">ГРУППА</p>
-      <h1 className="timer-form-title">{editing ? "Переименовать группу" : "Новая группа"}</h1>
+      <button type="button" className="timer-form-back" onClick={back}><ArrowLeft size={16} /> {id ? t.backToGroup : t.backToGroups}</button>
+      <p className="timer-eyebrow">{t.eyebrow}</p>
+      <h1 className="timer-form-title">{editing ? t.renameTitle : t.newGroup}</h1>
 
       <form className="timer-form" onSubmit={save}>
         {error && <p className="timer-form-error" role="alert">{error}</p>}
         <label className="timer-field">
-          <span>Название</span>
+          <span>{t.name}</span>
           <input
             type="text"
             value={name}
             onChange={(event) => { setName(event.target.value); setError(""); }}
-            placeholder="Например, Сборная"
+            placeholder={t.namePlaceholder}
             maxLength={80}
             required
             autoFocus
@@ -88,9 +92,9 @@ export const GroupForm = () => {
         )}
 
         <div className="timer-form-actions">
-          <button type="button" className="timer-reset" onClick={back}>Отмена</button>
+          <button type="button" className="timer-reset" onClick={back}>{tc.cancel}</button>
           <button type="submit" className="timer-primary" disabled={saving || !name.trim()}>
-            {saving ? "Сохраняем…" : editing ? "Сохранить" : "Создать группу"}
+            {saving ? tc.saving : editing ? tc.save : t.create}
           </button>
         </div>
       </form>

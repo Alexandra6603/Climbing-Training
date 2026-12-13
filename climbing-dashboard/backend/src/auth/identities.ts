@@ -1,6 +1,7 @@
 import { prisma } from '../db/prisma.js';
 import { Prisma, type User } from '../generated/prisma/client.js';
 import { HttpError, badRequest, conflict } from '../http/errors.js';
+import type { Language } from '../i18n/language.js';
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -68,7 +69,7 @@ export function validatePassword(value: unknown): string {
   return value;
 }
 
-export async function registerWithPassword(input: { email: unknown; password: unknown; firstName: unknown }) {
+export async function registerWithPassword(input: { email: unknown; password: unknown; firstName: unknown; language?: Language }) {
   const email = normalizeEmail(input.email);
   if (!email) throw badRequest('Укажи корректную почту.');
   const password = validatePassword(input.password);
@@ -80,6 +81,7 @@ export async function registerWithPassword(input: { email: unknown; password: un
     return await prisma.user.create({
       data: {
         firstName,
+        language: input.language ?? null,
         identities: { create: { provider: PROVIDER_PASSWORD, providerId: email, passwordHash } },
       },
     });

@@ -1,3 +1,5 @@
+import { getT } from "../../i18n/dictionaries";
+
 export type TimerConfig = {
   prep: number;
   work: number;
@@ -17,24 +19,13 @@ export type TimerPhase =
   | "restBetweenSets"
   | "finished";
 
-export const Phase: Record<TimerPhase, string> = {
-  idle: "idle",
-  prep: "Подготовка",
-  work: "Работа",
-  rest: "Отдых",
-  restBetweenSets: "Отдых между сетами",
-  finished: "Завершено",
-} as const;
-
 export type TimerStatus = {
   phase: TimerPhase;
   isPaused: boolean;
 };
 
 export const getTimerStatusLabel = ({ phase, isPaused }: TimerStatus) => {
-  if (isPaused) {
-    return "Пауза";
-  }
-
-  return Phase[phase];
+  const t = getT().timer;
+  if (isPaused) return t.paused;
+  return t.phase[phase];
 };

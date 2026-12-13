@@ -3,6 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import type { TimerConfig } from "../types";
 import { timersApi, type TimerInput } from "../../../api/timers/service";
+import { useT } from "../../../i18n/useI18n";
+import type { Dict } from "../../../i18n/ru";
 
 const emptyTimer: TimerConfig = {
   id: "",
@@ -17,13 +19,13 @@ const emptyTimer: TimerConfig = {
 
 type TimerNumberKey = "prep" | "work" | "rest" | "cycles" | "sets" | "restBetweenSets";
 
-const fields: { key: TimerNumberKey; label: string }[] = [
-  { key: "prep", label: "Подготовка (сек)" },
-  { key: "work", label: "Работа (сек)" },
-  { key: "rest", label: "Отдых между циклами (сек)" },
-  { key: "cycles", label: "Циклов в сете" },
-  { key: "sets", label: "Количество сетов" },
-  { key: "restBetweenSets", label: "Отдых между сетами (сек)" },
+const fieldsFor = (t: Dict["timer"]): { key: TimerNumberKey; label: string }[] => [
+  { key: "prep", label: t.fieldPrep },
+  { key: "work", label: t.fieldWork },
+  { key: "rest", label: t.fieldRest },
+  { key: "cycles", label: t.fieldCycles },
+  { key: "sets", label: t.fieldSets },
+  { key: "restBetweenSets", label: t.fieldRestBetweenSets },
 ];
 
 const toNumericDrafts = (timer: TimerConfig): Record<TimerNumberKey, string> => ({
@@ -37,6 +39,9 @@ const toNumericDrafts = (timer: TimerConfig): Record<TimerNumberKey, string> => 
 
 export const TimerForm = () => {
   const navigate = useNavigate();
+  const t = useT().timer;
+  const tc = useT().common;
+  const fields = fieldsFor(t);
   const { id } = useParams<{ id: string }>();
   const editing = Boolean(id);
   const [config, setConfig] = useState<TimerConfig>({ ...emptyTimer });
@@ -52,15 +57,15 @@ export const TimerForm = () => {
         setConfig(timer);
         setNumericDrafts(toNumericDrafts(timer));
       })
-      .catch(() => setError("Не удалось загрузить таймер. Возможно, он уже удалён."))
+      .catch(() => setError(t.loadFailed))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, t]);
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const timerName = config.name ?? "";
     if (!timerName.trim()) {
-      setError("Укажи название тренировки.");
+      setError(t.nameRequired);
       return;
     }
     if (fields.some(({ key }) => {
@@ -68,7 +73,7 @@ export const TimerForm = () => {
       const minimum = key === "cycles" || key === "sets" ? 1 : 0;
       return !/^\d+$/.test(value) || Number(value) < minimum;
     })) {
-      setError("Укажи целые числа; циклов и сетов должно быть не меньше одного.");
+      setError(t.invalidNumbers);
       return;
     }
 
@@ -86,21 +91,21 @@ export const TimerForm = () => {
       else await timersApi.create(input);
       navigate("/timer/list");
     } catch {
-      setError("Не удалось сохранить таймер. Проверь соединение и попробуй ещё раз.");
+      setError(t.saveFailed);
       setSaving(false);
     }
   };
 
   if (loading) {
-    return <div className="timer-form-page">Загружаем таймер…</div>;
+    return <div className="timer-form-page">{t.loading}</div>;
   }
 
   if (editing && config.id !== id) {
     return (
       <section className="timer-form-page">
-        <p className="timer-form-error" role="alert">{error || "Таймер не найден в вашем аккаунте."}</p>
+        <p className="timer-form-error" role="alert">{error || t.notFound}</p>
         <button type="button" className="timer-form-back" onClick={() => navigate("/timer/list")}>
-          <ArrowLeft size={16} /> К списку таймеров
+          <ArrowLeft size={16} /> {t.toList}
         </button>
       </section>
     );
@@ -109,19 +114,19 @@ export const TimerForm = () => {
   return (
     <section className="timer-form-page">
       <button type="button" className="timer-form-back" onClick={() => navigate("/timer/list")}>
-        <ArrowLeft size={16} /> К списку таймеров
+        <ArrowLeft size={16} /> {t.toList}
       </button>
-      <p className="timer-eyebrow">НАСТРОЙКА ТРЕНИРОВКИ</p>
-      <h1 className="timer-form-title">{editing ? "Редактировать таймер" : "Новая тренировка"}</h1>
+      <p className="timer-eyebrow">{t.formEyebrow}</p>
+      <h1 className="timer-form-title">{editing ? t.editTitle : t.newTitle}</h1>
       <form className="timer-form" onSubmit={save}>
         {error && <p className="timer-form-error" role="alert">{error}</p>}
         <label className="timer-field timer-field-name">
-          <span>Название тренировки</span>
+          <span>{t.name}</span>
           <input
             type="text"
             value={config.name ?? ""}
             onChange={(event) => setConfig((current) => ({ ...current, name: event.target.value }))}
-            placeholder="Например, интервалы на выносливость"
+            placeholder={t.namePlaceholder}
             maxLength={100}
             required
           />
@@ -149,8 +154,8 @@ export const TimerForm = () => {
           ))}
         </div>
         <div className="timer-form-actions">
-          <button type="button" className="timer-reset" onClick={() => navigate("/timer/list")}>Отмена</button>
-          <button type="submit" className="timer-primary" disabled={saving}>{saving ? "Сохраняем…" : editing ? "Сохранить изменения" : "Создать таймер"}</button>
+          <button type="button" className="timer-reset" onClick={() => navigate("/timer/list")}>{tc.cancel}</button>
+          <button type="submit" className="timer-primary" disabled={saving}>{saving ? tc.saving : editing ? t.saveChanges : t.create}</button>
         </div>
       </form>
     </section>

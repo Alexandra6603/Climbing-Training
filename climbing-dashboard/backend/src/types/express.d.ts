@@ -8,6 +8,7 @@ declare global {
         lastName: string | null;
         photoUrl: string | null;
         profileType: string | null;
+        language: string | null;
         isAdmin: boolean;
       };
       authTokenHash?: string;

@@ -3,26 +3,30 @@ import { ArrowLeft } from "lucide-react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { exercisesApi, type ExerciseFormat, type ExerciseInput } from "../../api/exercises/service";
 import { exerciseGroups, findExerciseGroup } from "./exerciseGroups";
+import { useT } from "../../i18n/useI18n";
+import type { Dict } from "../../i18n/ru";
 
 type NumberKey = "sets" | "reps" | "workSeconds" | "restSeconds" | "cycles" | "restBetweenSets";
 type NumberField = { key: NumberKey; label: string; minimum: number };
 
-const repsFields: NumberField[] = [
-  { key: "sets", label: "Подходы", minimum: 1 },
-  { key: "reps", label: "Повторения в подходе", minimum: 1 },
+type ExerciseTexts = Dict["exercises"];
+
+const repsFieldsFor = (t: ExerciseTexts): NumberField[] => [
+  { key: "sets", label: t.fieldSets, minimum: 1 },
+  { key: "reps", label: t.fieldReps, minimum: 1 },
 ];
 
-const timerFields: NumberField[] = [
-  { key: "workSeconds", label: "Работа (сек)", minimum: 1 },
-  { key: "restSeconds", label: "Отдых между циклами (сек)", minimum: 0 },
-  { key: "cycles", label: "Циклов в сете", minimum: 1 },
-  { key: "sets", label: "Количество сетов", minimum: 1 },
-  { key: "restBetweenSets", label: "Отдых между сетами (сек)", minimum: 0 },
+const timerFieldsFor = (t: ExerciseTexts): NumberField[] => [
+  { key: "workSeconds", label: t.fieldWork, minimum: 1 },
+  { key: "restSeconds", label: t.fieldRest, minimum: 0 },
+  { key: "cycles", label: t.fieldCycles, minimum: 1 },
+  { key: "sets", label: t.fieldSetsCount, minimum: 1 },
+  { key: "restBetweenSets", label: t.fieldRestBetweenSets, minimum: 0 },
 ];
 
-const formats: { id: ExerciseFormat; title: string; hint: string }[] = [
-  { id: "REPS", title: "На повторы", hint: "Подходы × повторения, например 2 × 5" },
-  { id: "TIMER", title: "По таймеру", hint: "Работа и отдых по времени: висы, планки, удержания" },
+const formatsFor = (t: ExerciseTexts): { id: ExerciseFormat; title: string; hint: string }[] => [
+  { id: "REPS", title: t.forReps, hint: t.formatRepsHint },
+  { id: "TIMER", title: t.byTimer, hint: t.formatTimerHint },
 ];
 
 const emptyNumbers: Record<NumberKey, string> = { sets: "", reps: "", workSeconds: "", restSeconds: "", cycles: "", restBetweenSets: "" };
@@ -30,11 +34,16 @@ const toDraft = (value: number | null) => (value === null ? "" : String(value));
 
 export const ExerciseForm = () => {
   const navigate = useNavigate();
+  const t = useT().exercises;
+  const tc = useT().common;
+  const repsFields = repsFieldsFor(t);
+  const timerFields = timerFieldsFor(t);
+  const formats = formatsFor(t);
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const editing = Boolean(id);
   const [name, setName] = useState("");
-  const [category, setCategory] = useState(() => findExerciseGroup(searchParams.get("group")).id);
+  const [category, setCategory] = useState<string>(() => findExerciseGroup(searchParams.get("group")).id);
   const [description, setDescription] = useState("");
   const [format, setFormat] = useState<ExerciseFormat>("REPS");
   const [withWeight, setWithWeight] = useState(false);
@@ -73,17 +82,17 @@ export const ExerciseForm = () => {
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!name.trim()) {
-      setError("Укажи название упражнения.");
+      setError(t.nameRequired);
       return;
     }
     const invalid = fields.find(({ key, minimum }) => numbers[key] !== "" && (!/^\d+$/.test(numbers[key]) || Number(numbers[key]) < minimum));
     if (invalid) {
-      setError(`Поле «${invalid.label}»: укажи целое число${invalid.minimum ? " больше нуля" : ""}.`);
+      setError(t.invalidNumber(invalid.label, invalid.minimum > 0));
       return;
     }
     const filledTimerFields = timerFields.filter(({ key }) => numbers[key] !== "").length;
     if (format === "TIMER" && filledTimerFields > 0 && filledTimerFields < timerFields.length) {
-      setError("Заполни все параметры таймера или оставь их пустыми.");
+      setError(t.timerIncomplete);
       return;
     }
 
@@ -109,19 +118,19 @@ export const ExerciseForm = () => {
       else await exercisesApi.create(input);
       backToList();
     } catch {
-      setError("Не удалось сохранить упражнение. Проверь соединение и попробуй ещё раз.");
+      setError(t.saveFailed);
       setSaving(false);
     }
   };
 
-  if (loading) return <div className="timer-form-page">Загружаем упражнение…</div>;
+  if (loading) return <div className="timer-form-page">{t.loadingOne}</div>;
 
   if (notFound) {
     return (
       <section className="timer-form-page">
-        <p className="timer-form-error" role="alert">Упражнение не найдено. Редактировать можно только свои упражнения.</p>
+        <p className="timer-form-error" role="alert">{t.notFound}</p>
         <button type="button" className="timer-form-back" onClick={() => backToList()}>
-          <ArrowLeft size={16} /> К упражнениям
+          <ArrowLeft size={16} /> {t.backToList}
         </button>
       </section>
     );
@@ -130,27 +139,27 @@ export const ExerciseForm = () => {
   return (
     <section className="timer-form-page exercise-form-page">
       <button type="button" className="timer-form-back" onClick={() => backToList()}>
-        <ArrowLeft size={16} /> К упражнениям
+        <ArrowLeft size={16} /> {t.backToList}
       </button>
-      <p className="timer-eyebrow">МОИ УПРАЖНЕНИЯ</p>
-      <h1 className="timer-form-title">{editing ? "Редактировать упражнение" : "Новое упражнение"}</h1>
+      <p className="timer-eyebrow">{t.formEyebrow}</p>
+      <h1 className="timer-form-title">{editing ? t.editTitle : t.newTitle}</h1>
       <form className="timer-form" onSubmit={save}>
         {error && <p className="timer-form-error" role="alert">{error}</p>}
 
         <label className="timer-field">
-          <span>Название</span>
+          <span>{t.name}</span>
           <input
             type="text"
             value={name}
             onChange={(event) => { setName(event.target.value); setError(""); }}
-            placeholder="Например, подтягивания с паузой"
+            placeholder={t.namePlaceholder}
             maxLength={100}
             required
           />
         </label>
 
         <fieldset className="exercise-form-fieldset">
-          <legend>Группа</legend>
+          <legend>{t.group}</legend>
           <div className="exercise-form-options exercise-form-groups">
             {exerciseGroups.map(({ id: groupId, title, icon: Icon }) => (
               <button
@@ -167,18 +176,18 @@ export const ExerciseForm = () => {
         </fieldset>
 
         <label className="timer-field">
-          <span>Описание <small>· необязательно</small></span>
+          <span>{t.description} <small>{t.optional}</small></span>
           <textarea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="Техника, хват, на что обратить внимание"
+            placeholder={t.descriptionPlaceholder}
             maxLength={1000}
             rows={3}
           />
         </label>
 
         <fieldset className="exercise-form-fieldset">
-          <legend>Как выполняется</legend>
+          <legend>{t.howPerformed}</legend>
           <div className="exercise-form-options exercise-form-formats">
             {formats.map(({ id: formatId, title, hint }) => (
               <button
@@ -195,12 +204,12 @@ export const ExerciseForm = () => {
           </div>
           <label className="exercise-form-check">
             <input type="checkbox" checked={withWeight} onChange={(event) => setWithWeight(event.target.checked)} />
-            <span>С отягощением <small>— вес будешь записывать в тренировке</small></span>
+            <span>{t.weighted} <small>{t.weightedHint}</small></span>
           </label>
         </fieldset>
 
         <fieldset className="exercise-form-fieldset">
-          <legend>{format === "TIMER" ? "Параметры таймера" : "Подходы и повторения"} <small>· необязательно, можно заполнить позже</small></legend>
+          <legend>{format === "TIMER" ? t.timerParams : t.setsAndReps} <small>{t.optionalLater}</small></legend>
           <div className="timer-form-grid">
             {fields.map(({ key, label }) => (
               <label className="timer-field" key={key}>
@@ -219,9 +228,9 @@ export const ExerciseForm = () => {
         </fieldset>
 
         <div className="timer-form-actions">
-          <button type="button" className="timer-reset" onClick={() => backToList()}>Отмена</button>
+          <button type="button" className="timer-reset" onClick={() => backToList()}>{tc.cancel}</button>
           <button type="submit" className="timer-primary" disabled={saving}>
-            {saving ? "Сохраняем…" : editing ? "Сохранить изменения" : "Добавить упражнение"}
+            {saving ? tc.saving : editing ? t.saveChanges : t.addSubmit}
           </button>
         </div>
       </form>

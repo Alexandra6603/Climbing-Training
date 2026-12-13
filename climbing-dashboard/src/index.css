@@ -627,3 +627,14 @@ button, a { font: inherit; }
 .an-warn { flex: 0 0 auto; color: #f2b84b; }
 .an-problems { margin: 8px 0 0; padding: 10px 12px 10px 28px; border-left: 2px solid #f2b84b; color: #c7c9c0; background: #2a2519; font-size: 11px; line-height: 1.6; }
 .an-mail-form { display: grid; gap: 12px; margin-top: 12px; }
+
+/* Переключатель языка: в настройках — сегменты с названиями, на экранах входа — компактный RU / EN. */
+.language-toggle { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid #2d2f29; border-radius: 4px; background: #141510; }
+.language-toggle button { min-width: 96px; min-height: 38px; padding: 0 14px; border: 1px solid transparent; border-radius: 3px; color: #a8aaa1; background: transparent; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; transition: color .18s, background .18s, border-color .18s; }
+.language-toggle button:hover { color: #f4f2ed; }
+.language-toggle button.is-active { border-color: #3b4630; color: var(--acid, #c6f36a); background: #22271c; }
+.language-toggle button:disabled { cursor: default; opacity: .6; }
+.language-toggle.is-compact { padding: 2px; gap: 2px; }
+.language-toggle.is-compact button { min-width: 0; min-height: 26px; padding: 0 8px; font-size: 10px; letter-spacing: 1px; }
+.login-header-end { display: flex; align-items: center; gap: 14px; }
+.settings-language { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
