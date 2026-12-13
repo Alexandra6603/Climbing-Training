@@ -2,7 +2,6 @@ import { createContext } from 'react';
 
 export type User = {
   id: string;
-  telegramId: string;
   username: string | null;
   firstName: string;
   lastName: string | null;
@@ -11,10 +10,18 @@ export type User = {
   isAdmin: boolean;
 };
 
+/** Как вошли в текущую сессию: от этого зависит, есть ли смысл в «Выйти». */
+export type AuthMethod = 'telegram' | 'password' | 'dev';
+
 export type AuthContextType = {
   user: User | null;
+  authMethod: AuthMethod | null;
   isLoading: boolean;
   loginWithTelegram: (initData: string) => Promise<User>;
+  linkTelegram: (initData: string, code: string) => Promise<User>;
+  loginWithPassword: (email: string, password: string) => Promise<User>;
+  resetPassword: (token: string, password: string) => Promise<User>;
+  registerWithPassword: (input: { email: string; password: string; firstName: string }) => Promise<User>;
   loginAsLocalDev: () => Promise<User>;
   chooseProfileType: (profileType: 'CLIMBER' | 'TRAINER') => Promise<User>;
   logout: () => Promise<void>;

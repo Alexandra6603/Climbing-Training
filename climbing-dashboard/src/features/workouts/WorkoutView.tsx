@@ -6,7 +6,7 @@ import { workoutsApi } from "../../api/workouts/service";
 import type { Workout, WorkoutNote } from "../../api/workouts/types";
 import { ItemNotes } from "./ItemNotes";
 import { useAuth } from "../auth/useAuth";
-import { exerciseParams, exercisesLabel, formatTimer, formatWorkoutDate, itemTimer, workoutAudience } from "./workoutFormat";
+import { exerciseParams, exercisesLabel, formatRepsTarget, formatTimer, formatWorkoutDate, itemTimer, workoutAudience } from "./workoutFormat";
 
 export const WorkoutView = () => {
   const { id = "" } = useParams<{ id: string }>();
@@ -65,7 +65,8 @@ export const WorkoutView = () => {
         <ol className="exercise-list exercise-list-catalog">
           {workout.exercises.map((item, index) => {
             const timer = itemTimer(item);
-            const params = item.exercise.format === "TIMER" ? null : exerciseParams(item.exercise);
+            // Задание тренера важнее подходов из каталога; если его нет — показываем параметры упражнения.
+            const params = item.exercise.format === "TIMER" ? null : formatRepsTarget(item) ?? exerciseParams(item.exercise);
             return (
               <li className="exercise-card" key={item.id}>
                 <div className="exercise-card-header">
@@ -84,7 +85,7 @@ export const WorkoutView = () => {
                 <div className="exercise-card-meta">
                   <span className="exercise-detail-chip exercise-format-chip">{item.exercise.format === "TIMER" ? "По таймеру" : "На повторы"}</span>
                   {timer && <span className="exercise-detail-chip exercise-load-chip">{formatTimer(timer)}</span>}
-                  {params && <span className="exercise-detail-chip">{params}</span>}
+                  {params && <span className="exercise-detail-chip exercise-load-chip">{params}</span>}
                   {item.exercise.withWeight && <span className="exercise-detail-chip">С отягощением</span>}
                 </div>
                 <ItemNotes workoutId={workout.id} itemId={item.id} notes={item.notes} onChange={(notes) => setNotes(item.id, notes)} />

@@ -14,7 +14,6 @@ const sessions = vi.mocked(prisma.authSession);
 
 const user = {
   id: 'user-1',
-  telegramId: '42',
   username: null,
   firstName: 'Алекс',
   lastName: null,

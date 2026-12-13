@@ -5,13 +5,14 @@ import { errorMessage } from "../../api/api";
 import { exercisesApi, type Exercise } from "../../api/exercises/service";
 import { groupsApi, personName, type CoachedGroup } from "../../api/groups/service";
 import { workoutsApi } from "../../api/workouts/service";
-import type { TimerParams, WorkoutItem, WorkoutTarget } from "../../api/workouts/types";
+import type { RepsTarget, TimerParams, WorkoutItem, WorkoutTarget } from "../../api/workouts/types";
 import { useAuth } from "../auth/useAuth";
 import { exerciseGroups } from "../exercises/exerciseGroups";
-import { dateOnly, exerciseParams, timerFields, workoutAudience } from "./workoutFormat";
+import { dateOnly, exerciseParams, repsTargetFields, timerFields, workoutAudience } from "./workoutFormat";
 
 type TimerDraft = Record<keyof TimerParams, string>;
-type Item = { key: string; id?: string; exercise: Exercise; note: string; timer: TimerDraft };
+type TargetDraft = Record<keyof RepsTarget, string>;
+type Item = { key: string; id?: string; exercise: Exercise; note: string; timer: TimerDraft; target: TargetDraft };
 
 const draft = (value: number | null | undefined) => (value === null || value === undefined ? "" : String(value));
 
@@ -24,6 +25,26 @@ const timerDraft = (exercise: Exercise, saved?: WorkoutItem): TimerDraft => ({
   sets: draft(saved?.sets ?? exercise.sets),
   restBetweenSets: draft(saved?.restBetweenSets ?? exercise.restBetweenSets),
 });
+
+/** Черновик задания: из сохранённого упражнения тренировки или подходы/повторения из каталога. */
+const targetDraft = (exercise: Exercise, saved?: WorkoutItem): TargetDraft => ({
+  sets: draft(saved ? saved.targetSets : exercise.sets),
+  reps: draft(saved ? saved.targetReps : exercise.reps),
+  weightKg: draft(saved?.targetWeightKg).replace(".", ","),
+});
+
+/** Пустые поля — null; подходы и повторения — целые от 1, вес — от 0 (можно с запятой). undefined — ошибка. */
+const parseTargetDraft = (target: TargetDraft, withWeight: boolean): RepsTarget | null | undefined => {
+  const parsed = {} as RepsTarget;
+  for (const { key, decimal } of repsTargetFields) {
+    const value = key === "weightKg" && !withWeight ? "" : target[key].trim().replace(",", ".");
+    if (!value) { parsed[key] = null; continue; }
+    const valid = decimal ? /^\d+(\.\d{1,2})?$/.test(value) : /^\d+$/.test(value) && Number(value) >= 1;
+    if (!valid) return undefined;
+    parsed[key] = Number(value);
+  }
+  return Object.values(parsed).every((value) => value === null) ? null : parsed;
+};
 
 /** Все поля таймера — целые не меньше минимума, иначе null. */
 const parseTimerDraft = (timer: TimerDraft): TimerParams | null => {
@@ -49,6 +70,7 @@ const newItem = (exercise: Exercise, saved?: WorkoutItem): Item => ({
   exercise,
   note: saved?.note ?? "",
   timer: timerDraft(exercise, saved),
+  target: targetDraft(exercise, saved),
 });
 
 export const WorkoutForm = () => {
@@ -77,6 +99,22 @@ export const WorkoutForm = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [invalidKeys, setInvalidKeys] = useState<Set<string>>(new Set());
+  const [addedKey, setAddedKey] = useState<string | null>(null);
+
+  // Добавили упражнение из каталога — прокручиваем к нему, чтобы сразу заполнить задание.
+  useEffect(() => {
+    if (!addedKey) return;
+    document.getElementById(addedKey)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [addedKey]);
+
+  const addExercise = (exercise: Exercise) => {
+    const item = newItem(exercise);
+    setItems((current) => [...current, item]);
+    setAddedKey(item.key);
+  };
+
+  const updateItem = (key: string, change: (item: Item) => Item) =>
+    setItems((current) => current.map((entry) => (entry.key === key ? change(entry) : entry)));
 
   useEffect(() => {
     const requests: Promise<unknown>[] = [exercisesApi.list("ALL").then(setCatalog)];
@@ -116,10 +154,16 @@ export const WorkoutForm = () => {
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    const invalid = items.filter((item) => item.exercise.format === "TIMER" && !parseTimerDraft(item.timer));
-    setInvalidKeys(new Set(invalid.map(({ key }) => key)));
-    if (invalid.length) {
-      setError(`Задай все параметры таймера: ${invalid.map(({ exercise }) => `«${exercise.name}»`).join(", ")}. Работа — от 1 сек, циклов и сетов — от 1.`);
+    const invalidTimers = items.filter((item) => item.exercise.format === "TIMER" && !parseTimerDraft(item.timer));
+    const invalidTargets = items.filter((item) => item.exercise.format !== "TIMER" && parseTargetDraft(item.target, item.exercise.withWeight) === undefined);
+    setInvalidKeys(new Set([...invalidTimers, ...invalidTargets].map(({ key }) => key)));
+    const names = (list: Item[]) => list.map(({ exercise }) => `«${exercise.name}»`).join(", ");
+    if (invalidTimers.length) {
+      setError(`Задай все параметры таймера: ${names(invalidTimers)}. Работа — от 1 сек, циклов и сетов — от 1.`);
+      return;
+    }
+    if (invalidTargets.length) {
+      setError(`Проверь задание: ${names(invalidTargets)}. Подходы и повторения — целые от 1, вес — число, например 12,5.`);
       return;
     }
     const input = {
@@ -131,6 +175,7 @@ export const WorkoutForm = () => {
         exerciseId: item.exercise.id,
         note: item.note.trim() || null,
         timer: item.exercise.format === "TIMER" ? parseTimerDraft(item.timer) : null,
+        target: item.exercise.format === "TIMER" ? null : parseTargetDraft(item.target, item.exercise.withWeight) ?? null,
       })),
     };
     try {
@@ -197,11 +242,26 @@ export const WorkoutForm = () => {
           {items.length ? (
             <ol className="wk-items">
               {items.map((item, index) => (
-                <li key={item.key} className={`wk-item${invalidKeys.has(item.key) ? " is-invalid" : ""}`}>
+                <li key={item.key} id={item.key} className={`wk-item${invalidKeys.has(item.key) ? " is-invalid" : ""}${addedKey === item.key ? " is-added" : ""}`}>
                   <span className="exercise-item-number">{String(index + 1).padStart(2, "0")}</span>
                   <div className="wk-item-body">
                     <strong>{item.exercise.name}</strong>
-                    {item.exercise.format !== "TIMER" && exerciseParams(item.exercise) && <small>{exerciseParams(item.exercise)}</small>}
+                    {item.exercise.format !== "TIMER" && (
+                      <div className="wk-timer-grid" role="group" aria-label={`Задание для «${item.exercise.name}»`}>
+                        {repsTargetFields.filter(({ key }) => key !== "weightKg" || item.exercise.withWeight).map(({ key, label, decimal }) => (
+                          <label key={key} className="wk-timer-field">
+                            <span>{label}</span>
+                            <input
+                              type="text"
+                              inputMode={decimal ? "decimal" : "numeric"}
+                              value={item.target[key]}
+                              placeholder="—"
+                              onChange={(event) => updateItem(item.key, (entry) => ({ ...entry, target: { ...entry.target, [key]: event.target.value.trim() } }))}
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    )}
                     {item.exercise.format === "TIMER" && (
                       <div className="wk-timer-grid" role="group" aria-label={`Таймер для «${item.exercise.name}»`}>
                         {timerFields.map(({ key, label }) => (
@@ -213,9 +273,7 @@ export const WorkoutForm = () => {
                               pattern="[0-9]*"
                               value={item.timer[key]}
                               required
-                              onChange={(event) => setItems((current) => current.map((entry) => entry.key === item.key
-                                ? { ...entry, timer: { ...entry.timer, [key]: event.target.value.trim() } }
-                                : entry))}
+                              onChange={(event) => updateItem(item.key, (entry) => ({ ...entry, timer: { ...entry.timer, [key]: event.target.value.trim() } }))}
                             />
                           </label>
                         ))}
@@ -224,8 +282,8 @@ export const WorkoutForm = () => {
                     <input
                       className="wk-item-note-input"
                       value={item.note}
-                      onChange={(event) => setItems((current) => current.map((entry) => entry.key === item.key ? { ...entry, note: event.target.value } : entry))}
-                      placeholder="Задание: вес, зацеп, темп…"
+                      onChange={(event) => updateItem(item.key, (entry) => ({ ...entry, note: event.target.value }))}
+                      placeholder="Комментарий: зацеп, темп, техника…"
                       maxLength={300}
                       aria-label={`Комментарий к «${item.exercise.name}»`}
                     />
@@ -258,7 +316,7 @@ export const WorkoutForm = () => {
           <ul className="wk-picker">
             {matches.map((exercise) => (
               <li key={exercise.id}>
-                <button type="button" className="wk-picker-item" onClick={() => setItems((current) => [...current, newItem(exercise)])}>
+                <button type="button" className="wk-picker-item" onClick={() => addExercise(exercise)}>
                   <span><strong>{exercise.name}</strong>{exerciseParams(exercise) && <small>{exerciseParams(exercise)}</small>}</span>
                   {exercise.userId && <span className="exercise-own-badge">Моё</span>}
                   <Plus size={16} aria-hidden="true" />

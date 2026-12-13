@@ -30,7 +30,9 @@ const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
 export const Layout = ({ children }: Props) => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const { user, authMethod, logout } = useAuth();
+  // В Telegram выход бессмысленен: мини-приложение сразу войдёт снова. Выйти можно только из входа по почте.
+  const canLogout = authMethod === 'password';
   const otherDevRole = user?.profileType === 'TRAINER' ? 'CLIMBER' : 'TRAINER';
   // Только локально: выходим и LoginPage сам входит под вторым dev-аккаунтом.
   const switchDevRole = async () => {
@@ -90,14 +92,19 @@ export const Layout = ({ children }: Props) => {
           {settingsOpen && (
             <div className="app-settings-menu">
               <span className="app-settings-label">АККАУНТ</span>
+              <NavLink to="/settings" className="app-menu-item" onClick={() => setSettingsOpen(false)}>
+                Настройки
+              </NavLink>
               {isLocalDev && (
                 <button onClick={() => void switchDevRole()} className="app-logout-button">
                   Войти как {otherDevRole === 'TRAINER' ? 'тренер' : 'скалолаз'} (dev)
                 </button>
               )}
-              <button onClick={logout} className="app-logout-button">
-                Выйти из аккаунта
-              </button>
+              {canLogout && (
+                <button onClick={logout} className="app-logout-button">
+                  Выйти из аккаунта
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -114,16 +121,22 @@ export const Layout = ({ children }: Props) => {
                 ))}
               </nav>
               <div className="app-mobile-footer">
+                <NavLink to="/settings" className="app-mobile-logout app-mobile-item" onClick={() => setMenuOpen(false)}>
+                  <Settings size={18} />
+                  Настройки
+                </NavLink>
                 {isLocalDev && (
                   <button onClick={() => { setMenuOpen(false); void switchDevRole(); }} className="app-mobile-logout app-mobile-dev-switch">
                     <Repeat size={18} />
                     Войти как {otherDevRole === 'TRAINER' ? 'тренер' : 'скалолаз'} (dev)
                   </button>
                 )}
-                <button onClick={logout} className="app-mobile-logout">
-                  <LogOut size={18} />
-                  Выйти из аккаунта
-                </button>
+                {canLogout && (
+                  <button onClick={logout} className="app-mobile-logout">
+                    <LogOut size={18} />
+                    Выйти из аккаунта
+                  </button>
+                )}
               </div>
             </div>
           </>

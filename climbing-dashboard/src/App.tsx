@@ -2,6 +2,8 @@ import type { ComponentType } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./features/auth/AuthContext";
 import { LoginPage } from "./pages/LoginPage";
+import { VerifyEmailPage } from "./pages/VerifyEmailPage";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ProtectedRoute } from "./app/ProtectedRoute";
 import { Layout } from "./app/Layout";
@@ -21,8 +23,10 @@ import { GoalsPage } from "./pages/GoalsPage";
 import { Timer } from "./features/timer/Timer";
 import { TimerList } from "./features/timer/list/TimerList";
 import { TimerForm } from "./features/timer/timerForm/TimerForm";
+import { StudentStandardsPage } from "./pages/StudentStandardsPage";
 import { StandardsPage } from "./pages/StandardsPage";
 import { ChooseRolePage } from "./pages/ChooseRolePage";
+import { SettingsPage } from "./pages/SettingsPage";
 
 type AppRoute = {
   path: string;
@@ -61,7 +65,9 @@ const protectedRoutes: AppRoute[] = [
     ],
   },
   { path: "/standards", Page: StandardsPage },
+  { path: "/standards/student/:userId", Page: StudentStandardsPage, roles: ["TRAINER"] },
   { path: "/goals", Page: GoalsPage },
+  { path: "/settings", Page: SettingsPage },
 ];
 
 const renderRoutes = (routes: AppRoute[]) =>
@@ -96,6 +102,8 @@ const renderRoutes = (routes: AppRoute[]) =>
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route
             path="/choose-role"
             element={<ProtectedRoute><ChooseRolePage /></ProtectedRoute>}

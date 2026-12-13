@@ -3,7 +3,6 @@ declare global {
     interface Request {
       authUser?: {
         id: string;
-        telegramId: string;
         username: string | null;
         firstName: string;
         lastName: string | null;

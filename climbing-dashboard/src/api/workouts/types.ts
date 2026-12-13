@@ -36,11 +36,21 @@ export type WorkoutNote = {
   user: Person;
 };
 
+/** Задание для упражнения на повторы: подходы × повторения, минимальный вес. */
+export type RepsTarget = {
+  sets: number | null;
+  reps: number | null;
+  weightKg: number | null;
+};
+
 export type WorkoutItem = {
   id: string;
   exerciseId: string;
   position: number;
   note: string | null;
+  targetSets: number | null;
+  targetReps: number | null;
+  targetWeightKg: number | null;
   exercise: Exercise;
   notes: WorkoutNote[];
 } & { [K in keyof TimerParams]: number | null };
@@ -56,5 +66,5 @@ export type WorkoutInput = {
   name: string;
   date: string | null;
   note: string | null;
-  exercises: { id?: string; exerciseId: string; note: string | null; timer: TimerParams | null }[];
+  exercises: { id?: string; exerciseId: string; note: string | null; timer: TimerParams | null; target: RepsTarget | null }[];
 };

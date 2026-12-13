@@ -31,7 +31,8 @@ async function resolveTarget(actor: Actor, target: TargetInput): Promise<Workout
 
 /**
  * Проверяет, что упражнения доступны автору, и приводит параметры таймера к формату упражнения:
- * для TIMER они обязательны, для остальных — сбрасываются.
+ * для TIMER они обязательны, для остальных — сбрасываются. Задание (подходы, повторения, вес) —
+ * только у упражнений на повторы, вес — только если упражнение с отягощением.
  */
 async function normalizeExercises(actorId: string, fields: WorkoutFields): Promise<WorkoutFields> {
   const ids = [...new Set(fields.exercises.map(({ exerciseId }) => exerciseId))];
@@ -43,9 +44,13 @@ async function normalizeExercises(actorId: string, fields: WorkoutFields): Promi
     ...fields,
     exercises: fields.exercises.map((item) => {
       const exercise = byId.get(item.exerciseId)!;
-      if (exercise.format !== 'TIMER') return { ...item, timer: null };
+      if (exercise.format !== 'TIMER') {
+        const target = item.target && { ...item.target, weightKg: exercise.withWeight ? item.target.weightKg : null };
+        const empty = !target || (target.sets === null && target.reps === null && target.weightKg === null);
+        return { ...item, timer: null, target: empty ? null : target };
+      }
       if (!item.timer) throw badRequest(`Задайте все параметры таймера для «${exercise.name}».`);
-      return item;
+      return { ...item, target: null };
     }),
   };
 }

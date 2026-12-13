@@ -33,6 +33,9 @@ button, a { font: inherit; }
 .app-settings-label { display: block; padding: 2px 7px 10px; color: #777a70; font-size: 8px; font-weight: 700; letter-spacing: 1.3px; }
 .app-logout-button { width: 100%; padding: 10px 8px; border: 1px solid transparent; border-radius: 2px; color: #e3a69c; background: transparent; text-align: left; font-size: 11px; cursor: pointer; }
 .app-logout-button:hover { border-color: #50302c; background: #2a201d; }
+.app-menu-item { display: block; width: 100%; padding: 10px 8px; border: 1px solid transparent; border-radius: 2px; color: #c9ccc1; text-align: left; text-decoration: none; font-size: 11px; }
+.app-menu-item:hover { border-color: #383a33; background: #22241e; color: #f4f2ed; }
+.app-menu-item.active { color: var(--acid); }
 .app-menu-button { display: none; width: 44px; height: 44px; flex: 0 0 auto; margin-left: auto; place-items: center; border: 1px solid #34362f; border-radius: 3px; color: #d9dcd2; background: #1a1c17; cursor: pointer; }
 .app-menu-button:hover, .app-menu-button[aria-expanded="true"] { border-color: #596347; color: var(--acid); }
 .app-mobile-backdrop { position: fixed; z-index: 0; inset: 64px 0 0; background: #0009; }
@@ -44,6 +47,9 @@ button, a { font: inherit; }
 .app-mobile-footer { margin-top: 12px; padding-top: 12px; border-top: 1px solid #292b25; }
 .app-mobile-logout { display: flex; width: 100%; min-height: 50px; align-items: center; gap: 10px; padding: 0 16px; border: 1px solid transparent; border-radius: 4px; color: #e3a69c; background: transparent; font-size: 15px; font-weight: 600; cursor: pointer; }
 .app-mobile-logout:hover { border-color: #50302c; background: #2a201d; }
+.app-mobile-item { color: #c9ccc1; text-decoration: none; }
+.app-mobile-item:hover { border-color: transparent; color: #f4f2ed; background: #1c1e19; }
+.app-mobile-item.active { color: var(--acid); }
 @keyframes app-menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .app-main { width: min(100%, 1200px); min-height: calc(100vh - 73px); padding: 32px 28px 56px; margin: 0 auto; }
 .app-shell .bg-white, .app-shell .bg-gray-50, .app-shell .bg-gray-100 { background-color: #1c1e19; }
@@ -186,6 +192,34 @@ button, a { font: inherit; }
 .setup-message code { color: var(--acid); font-size: 10px; }
 .panel-divider { display: flex; align-items: center; gap: 11px; margin: 23px 0 14px; color: #7c7f75; white-space: nowrap; font-size: 8px; letter-spacing: 1.15px; }
 .panel-divider span:first-child, .panel-divider span:last-child { height: 1px; flex: 1; background: #34362f; }
+.auth-shell { position: relative; z-index: 1; display: grid; flex: 1; place-items: center; padding: 48px 0 72px; }
+.auth-shell .login-panel { width: min(100%, 420px); }
+.auth-shell .panel-kicker { margin-top: 0; }
+.auth-shell-action { margin-top: 8px; }
+.email-form-switch { text-align: center; text-decoration: none; }
+.email-form-note { margin: 0; color: #c7c9c0; font-size: 12px; line-height: 1.6; }
+.email-form { display: grid; gap: 12px; }
+.profile-page .timer-form-title small { margin-left: 8px; color: #7c7f75; font-size: 16px; letter-spacing: 0; }
+.settings-section-title { margin: 0 0 14px; color: #f4f2ed; font-size: 18px; font-weight: 600; letter-spacing: -.4px; }
+.profile-section-title { margin: 30px 0 12px; color: #a8aaa1; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+.profile-methods { display: grid; gap: 10px; }
+.profile-card-wrap { display: grid; gap: 8px; }
+.profile-ok { flex: 0 0 auto; color: var(--acid); }
+.profile-add { width: 100%; border-style: dashed; font: inherit; text-align: left; cursor: pointer; transition: border-color .18s; }
+.profile-add:hover { border-color: #596347; }
+.profile-link-button { flex: 0 0 auto; padding: 6px 0; border: 0; color: var(--acid); background: transparent; font-size: 11px; font-weight: 700; cursor: pointer; }
+.profile-link-button:disabled { opacity: .6; cursor: default; }
+.profile-form { padding: 16px; border: 1px solid #2d2f29; background: #171814; }
+.profile-muted { margin: 0; color: #7c7f75; font-size: 11px; }
+.profile-note { margin: 0; padding: 10px 12px; border-left: 2px solid var(--acid); color: #c7c9c0; background: #25291e; font-size: 11px; line-height: 1.6; }
+.email-form label { display: grid; gap: 6px; color: #9a9c91; font-size: 10px; letter-spacing: .6px; }
+.email-form input { min-height: 44px; padding: 0 12px; border: 1px solid #34362f; border-radius: 3px; color: #e9eae4; background: #141511; font: inherit; font-size: 14px; letter-spacing: 0; }
+.email-form input:focus-visible { outline: none; border-color: var(--acid); }
+.email-form small { color: #777a70; font-size: 10px; }
+.email-form .auth-error { margin: 0; }
+.email-form .telegram-button { margin-top: 4px; }
+.email-form .telegram-button:disabled { opacity: .6; cursor: default; transform: none; }
+.email-form-switch { justify-self: center; padding: 4px; border: 0; color: var(--acid); background: transparent; font-size: 11px; font-weight: 650; cursor: pointer; }
 .privacy-note { margin: 0; color: #777a70; font-size: 10px; line-height: 1.65; text-align: center; }
 .panel-foot { display: flex; align-items: center; gap: 12px; padding: 14px 2px 0; color: #777a70; font-size: 8px; }
 .panel-foot span:last-child { color: #a9ab9f; }
@@ -515,3 +549,42 @@ button, a { font: inherit; }
 .wk-title-row { display: flex; align-items: center; gap: 12px; }
 .dash-group-new { border-style: dashed; }
 .wk-notes-title span { color: #6f7269; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+/* Поля даты: в iOS у них своя высота и минимальная ширина — приводим к обычным полям. */
+.app-shell input[type="date"] { display: block; width: 100%; max-width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; color-scheme: dark; text-align: left; }
+.app-shell input[type="date"]::-webkit-date-and-time-value { margin: 0; text-align: left; }
+.app-shell input[type="date"]::-webkit-calendar-picker-indicator { opacity: .6; filter: invert(1); }
+.timer-field input[type="date"] { height: 44px; line-height: 44px; }
+
+/* Поля таймера и задания: подписи разной длины, а поля — на одной линии и одной высоты. */
+.wk-timer-field { grid-template-rows: 1fr auto; min-width: 0; }
+.wk-timer-field > span { align-self: end; line-height: 1.3; }
+.wk-timer-field input { width: 100%; height: 36px; }
+
+/* Только что добавленное упражнение: прокручиваем под шапку и коротко подсвечиваем. */
+.wk-item { scroll-margin-top: 96px; }
+.wk-item.is-added { animation: wk-item-added 1.6s ease-out; }
+@keyframes wk-item-added { from { border-color: var(--acid); box-shadow: 0 0 0 2px #c6f36a40; } }
+
+/* Ссылка-приглашение: поле и кнопки одной высоты. */
+.wk-invite { min-height: 40px; }
+.wk-actions .exercise-add-button, .wk-actions .timer-reset { min-height: 40px; justify-content: center; padding: 0 14px; font-size: 12px; }
+@media (max-width: 640px) {
+  .wk-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .wk-actions > :first-child { grid-column: 1 / -1; }
+}
+
+/* Участник группы: на телефоне кнопки уходят под имя, чтобы не сжимать его. */
+@media (max-width: 640px) {
+  .wk-member { flex-wrap: wrap; }
+  .wk-member .wk-card-body { flex-basis: 100%; }
+  .wk-member .wk-small-button { flex: 1; justify-content: center; }
+}
+
+/* Упражнение в форме тренировки на телефоне: номер и кнопки сверху, название и поля — на всю ширину. */
+@media (max-width: 640px) {
+  .wk-item { flex-wrap: wrap; }
+  .wk-item-actions { margin-left: auto; }
+  .wk-item-body { flex-basis: 100%; order: 3; }
+  .wk-timer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

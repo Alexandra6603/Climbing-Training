@@ -39,7 +39,7 @@ const invitePath = (code: string) => `/invites/${encodeURIComponent(code)}`;
 export const personName = ({ firstName, lastName }: Pick<Person, "firstName" | "lastName">) =>
   [firstName, lastName].filter(Boolean).join(" ");
 
-export { inviteLink } from "../../shared/telegram/links";
+export { inviteLink, telegramInviteLink } from "../../shared/telegram/links";
 
 export const groupsApi = {
   async list(): Promise<{ coached: CoachedGroup[]; joined: JoinedGroup[] }> {

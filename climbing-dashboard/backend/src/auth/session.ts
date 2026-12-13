@@ -19,7 +19,6 @@ export async function createSession(userId: string) {
 
 export function publicUser(user: {
   id: string;
-  telegramId: string;
   username: string | null;
   firstName: string;
   lastName: string | null;
@@ -29,7 +28,6 @@ export function publicUser(user: {
 }) {
   return {
     id: user.id,
-    telegramId: user.telegramId,
     username: user.username,
     firstName: user.firstName,
     lastName: user.lastName,

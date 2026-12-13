@@ -10,12 +10,20 @@ export type TimerParams = {
   restBetweenSets: number;
 };
 
+/** Задание для упражнения на повторы; любое поле может быть пустым. */
+export type RepsTarget = {
+  sets: number | null;
+  reps: number | null;
+  weightKg: number | null;
+};
+
 export type WorkoutItemInput = {
   /** id уже существующего упражнения тренировки — чтобы при редактировании сохранить его заметки. */
   id?: string;
   exerciseId: string;
   note: string | null;
   timer: TimerParams | null;
+  target?: RepsTarget | null;
 };
 
 export type WorkoutFields = {
@@ -49,7 +57,14 @@ const summaryInclude = {
 
 const noTimer = { prepSeconds: null, workSeconds: null, restSeconds: null, cycles: null, sets: null, restBetweenSets: null };
 
-const itemData = ({ note, timer }: WorkoutItemInput, position: number) => ({ note, position, ...(timer ?? noTimer) });
+const itemData = ({ note, timer, target }: WorkoutItemInput, position: number) => ({
+  note,
+  position,
+  ...(timer ?? noTimer),
+  targetSets: target?.sets ?? null,
+  targetReps: target?.reps ?? null,
+  targetWeightKg: target?.weightKg ?? null,
+});
 
 export const workoutsRepository = {
   list(userId: string, filter: { groupId?: string; userId?: string }) {
@@ -92,7 +107,7 @@ export const workoutsRepository = {
   findUsableExercises(userId: string, exerciseIds: string[]) {
     return prisma.exercise.findMany({
       where: { id: { in: exerciseIds }, OR: [{ userId: null }, { userId }] },
-      select: { id: true, name: true, format: true },
+      select: { id: true, name: true, format: true, withWeight: true },
     });
   },
 

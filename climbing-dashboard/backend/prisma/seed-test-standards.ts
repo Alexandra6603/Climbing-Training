@@ -42,7 +42,9 @@ const attempts: { id: string; date: string; values: Record<string, number> }[] =
 const storageFactor = (unit: string) => (unit === 'kg' ? 1000 : unit === 'cm' || unit === 'sm' ? 10 : 1);
 
 async function main() {
-  const user = await prisma.user.findUnique({ where: { telegramId: DEV_TELEGRAM_ID } });
+  const user = await prisma.user.findFirst({
+    where: { identities: { some: { provider: 'telegram', providerId: DEV_TELEGRAM_ID } } },
+  });
   if (!user) throw new Error(`Нет пользователя ${DEV_TELEGRAM_ID}: сначала войди через dev-логин.`);
 
   const units = new Map((await prisma.standard.findMany()).map((s) => [s.id, s.unit]));

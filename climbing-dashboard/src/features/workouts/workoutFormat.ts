@@ -1,6 +1,6 @@
 import type { Exercise } from "../../api/exercises/service";
 import { personName } from "../../api/groups/service";
-import type { TimerParams, WorkoutItem, WorkoutSummary } from "../../api/workouts/types";
+import type { RepsTarget, TimerParams, WorkoutItem, WorkoutSummary } from "../../api/workouts/types";
 import { pluralize } from "../../utils/pluralize";
 
 export const todayIso = () => new Date().toLocaleDateString("sv-SE");
@@ -56,3 +56,20 @@ export const formatTimer = (timer: TimerParams) =>
 
 export const formatNoteDate = (date: string) =>
   new Date(date).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+export const repsTargetFields: { key: keyof RepsTarget; label: string; decimal?: boolean }[] = [
+  { key: "sets", label: "Подходы" },
+  { key: "reps", label: "Повторения" },
+  { key: "weightKg", label: "Мин. вес, кг", decimal: true },
+];
+
+/** Задание упражнения на повторы: «3 × 8 · от 12,5 кг». null — если ничего не задано. */
+export const formatRepsTarget = (item: Pick<WorkoutItem, "targetSets" | "targetReps" | "targetWeightKg">) => {
+  const { targetSets: sets, targetReps: reps, targetWeightKg: weight } = item;
+  const scheme = sets !== null && reps !== null ? `${sets} × ${reps}`
+    : sets !== null ? `${sets} ${pluralize(sets, ["подход", "подхода", "подходов"])}`
+    : reps !== null ? `${reps} ${pluralize(reps, ["повторение", "повторения", "повторений"])}`
+    : null;
+  const load = weight !== null ? `от ${weight.toLocaleString("ru-RU")} кг` : null;
+  return [scheme, load].filter(Boolean).join(" · ") || null;
+};

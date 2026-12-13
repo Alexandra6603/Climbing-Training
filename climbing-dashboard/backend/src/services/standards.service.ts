@@ -1,4 +1,6 @@
 import { standardsRepository } from '../repositories/standards.repository.js';
+import { groupsRepository } from '../repositories/groups.repository.js';
+import { forbidden } from '../http/errors.js';
 
 export const standardsService = {
   getStandards() {
@@ -22,6 +24,14 @@ export const standardsService = {
         ]),
       ),
     }));
+  },
+
+  /** Нормативы ученика — только его тренеру (ученик состоит в одной из групп тренера). */
+  async getStudentAttempts(actor: { id: string; profileType: string | null }, userId: string) {
+    if (actor.profileType !== 'TRAINER' || !(await groupsRepository.isStudentOf(actor.id, userId))) {
+      throw forbidden('Нормативы можно смотреть только у учеников своих групп.');
+    }
+    return this.getStandardsAttempts(userId);
   },
 
   async createStandardsAttempt(userId: string, standardId: string, value: number) {

@@ -3,7 +3,7 @@ import { api } from "../api";
 
 export interface StandardsApi {
   getStandards: () => Promise<Standard[]>; //get
-  getStandardsAttempts: () => Promise<StandardsAttempt[]>; //get
+  getStandardsAttempts: (userId?: string) => Promise<StandardsAttempt[]>; // userId — ученик, для тренера
   createStandardsAttempt: (standardId: string, value: number) => Promise<StandardsAttempt>; //post? ПОЯСНЕНИЕ: для добавления попытки с фронта ничего передавать не нужно
   //просто доваляем новый элемент в начало массива, в ответе ничего не возвращаем (умпех или ошибка)
   saveStandardAttempt: (attemptId: string, standardId: string, value: number) => Promise<StandardsAttempt>;
@@ -18,8 +18,8 @@ export const standardsApi: StandardsApi = {
     return response.data;
   },
 
-  async getStandardsAttempts() {
-    const response = await api.get("/standards/attempts");
+  async getStandardsAttempts(userId?: string) {
+    const response = await api.get("/standards/attempts", { params: userId ? { userId } : undefined });
     return response.data;
   },
 

@@ -54,7 +54,6 @@ model Exercise {
 
 model User {
   id          String        @id @default(cuid())
-  telegramId  String        @unique
   username    String?
   firstName   String
   lastName    String?
@@ -64,6 +63,8 @@ model User {
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   sessions    AuthSession[]
+  identities  UserIdentity[]
+  telegramLinkCodes TelegramLinkCode[]
   standardsAttempts StandardsAttempt[]
   timers      Timer[]
   exercises   Exercise[]
@@ -72,6 +73,39 @@ model User {
   workoutNotes  WorkoutExerciseNote[]
   workouts        Workout[]   @relation("WorkoutAssignee")
   createdWorkouts Workout[]   @relation("WorkoutCreator")
+}
+
+/// Способ входа пользователя. У одного User может быть несколько: Telegram, почта с паролем, позже Google/Apple.
+/// provider = "telegram" → providerId = Telegram ID; provider = "password" → providerId = почта в нижнем регистре.
+/// passwordHash заполнен только у "password" — это проверяет CHECK-ограничение в миграции.
+model UserIdentity {
+  id           String   @id @default(cuid())
+  userId       String
+  provider     String
+  providerId   String
+  passwordHash String?
+  /// Когда почта подтверждена (по ссылке из письма или сбросом пароля). Только для "password".
+  verifiedAt   DateTime?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailTokens  EmailToken[]
+
+  @@unique([provider, providerId])
+  @@index([userId])
+}
+
+/// Одноразовая ссылка из письма: подтверждение почты (VERIFY_EMAIL) или сброс пароля (RESET_PASSWORD).
+/// В базе только SHA-256 от токена — утечка таблицы не даёт рабочих ссылок.
+model EmailToken {
+  tokenHash  String       @id
+  identityId String
+  purpose    String
+  expiresAt  DateTime
+  createdAt  DateTime     @default(now())
+  identity   UserIdentity @relation(fields: [identityId], references: [id], onDelete: Cascade)
+
+  @@index([identityId, purpose])
+  @@index([expiresAt])
 }
 
 /// Группа тренера. Скалолазы вступают по ссылке-приглашению с inviteCode.
@@ -136,6 +170,10 @@ model WorkoutExercise {
   cycles          Int?
   sets            Int?
   restBetweenSets Int?
+  /// Задание для упражнения на повторы: подходы × повторения, минимальный вес (кг — только если упражнение с отягощением).
+  targetSets      Int?
+  targetReps      Int?
+  targetWeightKg  Float?
   workout    Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
   exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
   notes      WorkoutExerciseNote[]
@@ -207,5 +245,17 @@ model WorkoutExerciseNote {
   user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([workoutExerciseId, date])
+  @@index([userId])
+}
+
+/// Одноразовый код «Подключить Telegram» из профиля: уходит в бота как ?startapp=link_<код>,
+/// мини-приложение привязывает Telegram к аккаунту userId. В базе — только SHA-256 от кода.
+model TelegramLinkCode {
+  codeHash  String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }

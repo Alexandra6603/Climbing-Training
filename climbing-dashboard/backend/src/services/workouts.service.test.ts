@@ -34,7 +34,8 @@ const student = 'student-1';
 
 const timer = { prepSeconds: 5, workSeconds: 7, restSeconds: 3, cycles: 6, sets: 3, restBetweenSets: 180 };
 const exercises = {
-  pullups: { id: 'ex-pullups', name: 'Подтягивания', format: 'REPS' },
+  pullups: { id: 'ex-pullups', name: 'Подтягивания', format: 'REPS', withWeight: true },
+  pushups: { id: 'ex-pushups', name: 'Отжимания', format: 'REPS', withWeight: false },
   hangs: { id: 'ex-hangs', name: 'Висы', format: 'TIMER' },
 };
 
@@ -130,6 +131,23 @@ describe('проверка упражнений', () => {
     ]));
     const saved = workouts.create.mock.calls[0][2];
     expect(saved.exercises.map((item) => item.timer)).toEqual([null, timer]);
+  });
+
+  it('задание: вес — только у упражнения с отягощением, у таймера задание сбрасывается, пустое — null', async () => {
+    workouts.findUsableExercises.mockResolvedValue(Object.values(exercises) as never);
+    const target = { sets: 3, reps: 8, weightKg: 12.5 };
+    await workoutsService.create(climber, { type: 'SELF' }, fields([
+      { exerciseId: exercises.pullups.id, note: null, timer: null, target },
+      { exerciseId: exercises.pushups.id, note: null, timer: null, target },
+      { exerciseId: exercises.hangs.id, note: null, timer, target },
+      { exerciseId: exercises.pushups.id, note: null, timer: null, target: { sets: null, reps: null, weightKg: 5 } },
+    ]));
+    expect(workouts.create.mock.calls[0][2].exercises.map((item) => item.target)).toEqual([
+      target,
+      { sets: 3, reps: 8, weightKg: null },
+      null,
+      null,
+    ]);
   });
 
   it('при создании id упражнений из запроса отбрасываются', async () => {

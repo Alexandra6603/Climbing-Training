@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { workoutsService, type TargetInput } from '../services/workouts.service.js';
-import type { TimerParams, WorkoutFields } from '../repositories/workouts.repository.js';
+import type { RepsTarget, TimerParams, WorkoutFields } from '../repositories/workouts.repository.js';
 import { badRequest } from '../http/errors.js';
 
 const MAX_EXERCISES = 50;
@@ -44,6 +44,25 @@ const parseTimer = (value: unknown): TimerParams | null => {
   return result;
 };
 
+const optionalNumber = (value: unknown, min: number, max: number, field: string, integer: boolean) => {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
+    throw badRequest(`${field}: ${integer ? 'целое ' : ''}число от ${min} до ${max}.`);
+  }
+  return integer ? value : Math.round(value * 100) / 100;
+};
+
+/** Задание для упражнения на повторы: подходы, повторения, минимальный вес. */
+const parseRepsTarget = (value: unknown): RepsTarget | null => {
+  if (value === undefined || value === null) return null;
+  const target = value as Record<string, unknown>;
+  return {
+    sets: optionalNumber(target.sets, 1, 100, 'Подходы', true),
+    reps: optionalNumber(target.reps, 1, 1000, 'Повторения', true),
+    weightKg: optionalNumber(target.weightKg, 0, 500, 'Вес', false),
+  };
+};
+
 const parseFields = (value: unknown): WorkoutFields => {
   const body = (value ?? {}) as Record<string, unknown>;
   const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -61,6 +80,7 @@ const parseFields = (value: unknown): WorkoutFields => {
       exerciseId: entry.exerciseId,
       note: optionalText(entry.note, 300, 'Комментарий к упражнению'),
       timer: parseTimer(entry.timer),
+      target: parseRepsTarget(entry.target),
     };
   });
 

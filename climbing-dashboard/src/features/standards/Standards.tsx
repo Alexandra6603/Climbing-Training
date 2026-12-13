@@ -24,8 +24,14 @@ const addMonths = (date: Date, months: number): Date => {
   return result;
 };
 
-export const Standards = () => {
+type Props = {
+  /** Нормативы ученика: тренер только смотрит, без добавления и правки попыток. */
+  studentId?: string;
+};
+
+export const Standards = ({ studentId }: Props) => {
   const service = standardsApi;
+  const readOnly = Boolean(studentId);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [standards, setStandards] = useState<Standard[]>([]);
@@ -51,10 +57,10 @@ export const Standards = () => {
 
   useEffect(() => {
     service.getStandards().then(setStandards)
-      .then(() => service.getStandardsAttempts())
+      .then(() => service.getStandardsAttempts(studentId))
       .then(setAttempts)
       .finally(() => setLoading(false));
-  }, []);
+  }, [service, studentId]);
 
   useEffect(() => {
     if (isEditAttemptOpen) {
@@ -118,7 +124,7 @@ export const Standards = () => {
     
 
   const editAttempt = (attempt: StandardsAttempt, standardId: string,) => {
-    if (attempt.status === 'inProgress') {
+    if (!readOnly && attempt.status === 'inProgress') {
       setCurrentAttempt({
         standardId,
         value: attempt.values[standardId]?.toString() ?? '',
@@ -240,7 +246,8 @@ export const Standards = () => {
   } else {
     return (
       <div>  
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-end">
+        {readOnly && !attempts.length && <p className="exercise-empty mb-4">Ученик ещё не сдавал нормативы.</p>}
+        {!readOnly && <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-end">
           {!draftAttempt ? (
             canAddAttempt ? (
               <button
@@ -275,7 +282,7 @@ export const Standards = () => {
             Завершить попытку
           </button>
         )}
-        </div>    
+        </div>}
         <div className="w-fit max-w-full overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800" role="region" aria-label="Попытки по нормативам" tabIndex={0}>
         <table className="w-max border-collapse text-sm">
           <colgroup>
@@ -312,12 +319,12 @@ export const Standards = () => {
                 {displayedAttempts && displayedAttempts.map((attempt) => (
                   <td
                     key={attempt.id}
-                    className={`min-w-24 border border-gray-200 p-3 text-center dark:border-gray-800 ${attempt.status === 'inProgress' ? 'cursor-pointer hover:bg-blue-50 dark:hover:bg-gray-900' : ''}`}
+                    className={`min-w-24 border border-gray-200 p-3 text-center dark:border-gray-800 ${!readOnly && attempt.status === 'inProgress' ? 'cursor-pointer hover:bg-blue-50 dark:hover:bg-gray-900' : ''}`}
                     onClick={() => {editAttempt(attempt, standard.id)}}
-                    aria-label={`${standard.name}: ${attempt.values[standard.id] ?? 'нет значения'}, ${attempt.status === 'inProgress' ? 'изменить значение' : 'завершена'}`}
-                    tabIndex={attempt.status === 'inProgress' ? 0 : undefined}
+                    aria-label={`${standard.name}: ${attempt.values[standard.id] ?? 'нет значения'}, ${readOnly ? (attempt.status === 'inProgress' ? 'в процессе' : 'завершена') : attempt.status === 'inProgress' ? 'изменить значение' : 'завершена'}`}
+                    tabIndex={!readOnly && attempt.status === 'inProgress' ? 0 : undefined}
                     onKeyDown={(event) => {
-                      if (attempt.status === 'inProgress' && (event.key === 'Enter' || event.key === ' ')) {
+                      if (!readOnly && attempt.status === 'inProgress' && (event.key === 'Enter' || event.key === ' ')) {
                         event.preventDefault();
                         editAttempt(attempt, standard.id);
                       }

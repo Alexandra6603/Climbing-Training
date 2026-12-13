@@ -13,7 +13,11 @@ export const getStandardsAttempts = async (
   req: Request,
   res: Response,
 ) => {
-  const attempts = await standardsService.getStandardsAttempts(req.authUser!.id);
+  // ?userId=<ученик> — тренер смотрит нормативы ученика из своих групп (только чтение).
+  const userId = typeof req.query.userId === 'string' && req.query.userId ? req.query.userId : null;
+  const attempts = userId && userId !== req.authUser!.id
+    ? await standardsService.getStudentAttempts(req.authUser!, userId)
+    : await standardsService.getStandardsAttempts(req.authUser!.id);
   return res.json(attempts);
 };
 
