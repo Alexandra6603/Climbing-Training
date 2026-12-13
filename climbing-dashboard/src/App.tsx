@@ -27,6 +27,8 @@ import { StudentStandardsPage } from "./pages/StudentStandardsPage";
 import { StandardsPage } from "./pages/StandardsPage";
 import { ChooseRolePage } from "./pages/ChooseRolePage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { AnalyticsPage } from "./pages/AnalyticsPage";
+import { AnalyticsTracker } from "./app/AnalyticsTracker";
 
 type AppRoute = {
   path: string;
@@ -68,6 +70,7 @@ const protectedRoutes: AppRoute[] = [
   { path: "/standards/student/:userId", Page: StudentStandardsPage, roles: ["TRAINER"] },
   { path: "/goals", Page: GoalsPage },
   { path: "/settings", Page: SettingsPage },
+  { path: "/settings/analytics", Page: AnalyticsPage },
 ];
 
 const renderRoutes = (routes: AppRoute[]) =>
@@ -100,6 +103,7 @@ const renderRoutes = (routes: AppRoute[]) =>
   function App() {
     return (
       <AuthProvider>
+        <AnalyticsTracker />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />

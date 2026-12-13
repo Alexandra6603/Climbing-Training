@@ -73,6 +73,7 @@ model User {
   workoutNotes  WorkoutExerciseNote[]
   workouts        Workout[]   @relation("WorkoutAssignee")
   createdWorkouts Workout[]   @relation("WorkoutCreator")
+  analyticsEvents AnalyticsEvent[]
 }
 
 /// Способ входа пользователя. У одного User может быть несколько: Telegram, почта с паролем, позже Google/Apple.
@@ -258,4 +259,20 @@ model TelegramLinkCode {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+/// Внутренняя аналитика: открытия приложения (APP_OPEN) и просмотры экранов (PAGE_VIEW).
+/// path — шаблон экрана без идентификаторов: /workouts/:id. Видит только администратор.
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  path      String?
+  /// telegram | web
+  platform  String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
 }

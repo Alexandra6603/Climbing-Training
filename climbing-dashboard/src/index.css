@@ -571,7 +571,6 @@ button, a { font: inherit; }
 .wk-actions .exercise-add-button, .wk-actions .timer-reset { min-height: 40px; justify-content: center; padding: 0 14px; font-size: 12px; }
 @media (max-width: 640px) {
   .wk-actions { display: grid; grid-template-columns: 1fr 1fr; }
-  .wk-actions > :first-child { grid-column: 1 / -1; }
 }
 
 /* Участник группы: на телефоне кнопки уходят под имя, чтобы не сжимать его. */
@@ -588,3 +587,43 @@ button, a { font: inherit; }
   .wk-item-body { flex-basis: 100%; order: 3; }
   .wk-timer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Аналитика (Настройки → Аналитика, только администратор) */
+.an-settings-title, .an-mail-title { margin-top: 36px; }
+.an-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 18px 0 4px; }
+.an-segmented { display: inline-flex; border: 1px solid #2d2f29; border-radius: 3px; overflow: hidden; }
+.an-segmented button { padding: 8px 12px; border: 0; border-right: 1px solid #2d2f29; color: #a8aaa1; background: #171814; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.an-segmented button:last-child { border-right: 0; }
+.an-segmented button.is-active { color: var(--acid); background: #22271c; }
+.an-check { display: inline-flex; align-items: center; gap: 8px; color: #a8aaa1; font-size: 12px; cursor: pointer; }
+.an-check input { accent-color: var(--acid); }
+.an-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 720px) { .an-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.an-tiles.an-tiles-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.an-tile { display: grid; gap: 4px; padding: 14px; border: 1px solid #2d2f29; background: linear-gradient(110deg, #1b1d18, #171814); }
+.an-tile strong { color: #f4f2ed; font-size: 26px; font-weight: 700; letter-spacing: -1px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.an-tile span { color: #a8aaa1; font-size: 12px; }
+.an-tile small { color: #7c7f75; font-size: 11px; line-height: 1.4; }
+.an-chart { margin: 0; padding: 14px; border: 1px solid #2d2f29; background: #171814; }
+.an-chart-readout { min-height: 18px; margin-bottom: 10px; color: #c7c9c0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.an-bars { display: flex; height: 120px; align-items: flex-end; gap: 2px; border-bottom: 1px solid #3a3c35; }
+.an-bar { display: flex; flex: 1 1 0; min-width: 0; height: 100%; align-items: flex-end; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.an-bar span { display: block; width: 100%; border-radius: 4px 4px 0 0; background: #7fa83a; transition: background .12s; }
+.an-bar.is-active span, .an-bar:focus-visible span { background: var(--acid); }
+.an-bar:focus-visible { outline: 1px solid #596347; outline-offset: 1px; }
+.an-axis { display: flex; gap: 2px; margin-top: 6px; }
+.an-axis span { flex: 1 1 0; min-width: 0; overflow: visible; color: #7c7f75; font-size: 10px; white-space: nowrap; }
+.an-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.an-table th { padding: 6px 8px; border-bottom: 1px solid #2d2f29; color: #7c7f75; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-align: right; text-transform: uppercase; }
+.an-table td { padding: 9px 8px; border-bottom: 1px solid #22241f; color: #f4f2ed; text-align: right; vertical-align: top; }
+.an-table th:first-child, .an-table td:first-child { padding-left: 0; text-align: left; }
+.an-table td small { display: block; margin-top: 2px; color: #7c7f75; font-size: 10px; }
+.an-nowrap { white-space: nowrap; color: #a8aaa1 !important; }
+.an-split { display: grid; gap: 8px; }
+.an-split-row { display: grid; grid-template-columns: 80px 1fr 40px; align-items: center; gap: 10px; color: #c7c9c0; font-size: 12px; }
+.an-split-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+.an-split-track { height: 8px; border-radius: 4px; background: #22241f; overflow: hidden; }
+.an-split-track span { display: block; height: 100%; border-radius: 4px; background: #7fa83a; }
+.an-warn { flex: 0 0 auto; color: #f2b84b; }
+.an-problems { margin: 8px 0 0; padding: 10px 12px 10px 28px; border-left: 2px solid #f2b84b; color: #c7c9c0; background: #2a2519; font-size: 11px; line-height: 1.6; }
+.an-mail-form { display: grid; gap: 12px; margin-top: 12px; }

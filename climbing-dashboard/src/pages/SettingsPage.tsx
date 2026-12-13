@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowUpRight, CheckCircle2, KeyRound, Mail, Send, UserRound } from 'lucide-react';
+import { ArrowUpRight, BarChart3, CheckCircle2, ChevronRight, KeyRound, Mail, Send, UserRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../api/api';
 import { useAuth } from '../features/auth/useAuth';
 import { telegramLinkUrl } from '../shared/telegram/links';
@@ -68,6 +69,20 @@ export const SettingsPage = () => {
       )}
 
       {email && <ChangePassword />}
+
+      {user?.isAdmin && (
+        <>
+          <h2 className="settings-section-title an-settings-title">Администратор</h2>
+          <Link to="/settings/analytics" className="wk-card wk-card-link">
+            <span className="wk-card-icon"><BarChart3 size={16} /></span>
+            <span className="wk-card-body">
+              <strong>Аналитика</strong>
+              <small>Заходы, экраны, пользователи и проверка почты. Видно только тебе.</small>
+            </span>
+            <ChevronRight size={18} className="wk-card-arrow" />
+          </Link>
+        </>
+      )}
     </section>
   );
 };

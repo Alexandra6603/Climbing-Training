@@ -8,6 +8,9 @@ import { exercisesRouter } from './routes/exercises.route.js';
 import { groupsRouter, invitesRouter } from './routes/groups.route.js';
 import { workoutsRouter } from './routes/workouts.route.js';
 import { errorHandler } from './http/errors.js';
+import { warnIfMailMisconfigured } from './mail/mailer.js';
+import { analyticsRouter } from './routes/analytics.route.js';
+import { adminRouter } from './routes/admin.route.js';
 
 const app = express();
 const allowedOrigins = new Set([
@@ -37,7 +40,11 @@ app.use('/exercises', exercisesRouter);
 app.use('/groups', groupsRouter);
 app.use('/invites', invitesRouter);
 app.use('/workouts', workoutsRouter);
+app.use('/analytics', analyticsRouter);
+app.use('/admin', adminRouter);
 app.use(errorHandler);
+
+warnIfMailMisconfigured();
 
 const port = Number(process.env.PORT ?? 3000);
 app.listen(port, () => {
