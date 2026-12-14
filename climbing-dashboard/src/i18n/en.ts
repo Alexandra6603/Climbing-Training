@@ -49,6 +49,15 @@ export const en: Dict = {
     saveError: 'Could not save the language to your profile.',
   },
 
+  theme: {
+    title: 'Theme',
+    hint: 'Saved on this device.',
+    label: 'Color theme',
+    system: 'System',
+    light: 'Light',
+    dark: 'Dark',
+  },
+
   login: {
     headerNote: 'YOUR TRAINING SYSTEM',
     eyebrow: 'FOR THOSE WHO CLIMB HIGHER',

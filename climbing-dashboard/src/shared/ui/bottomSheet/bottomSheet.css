@@ -1,7 +1,7 @@
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, .4);
+  background: var(--backdrop);
 
   opacity: 0;
   pointer-events: none;
@@ -21,7 +21,8 @@
   right: 0;
   bottom: 0;
 
-  background: white;
+  background: var(--surface-2);
+  color: var(--text);
 
   border-radius: 24px 24px 0 0;
 
@@ -48,7 +49,7 @@
   width: 48px;
   height: 5px;
 
-  background: #d0d0d0;
+  background: var(--line-stronger);
 
   border-radius: 999px;
 
@@ -84,7 +85,7 @@
 }
 
 .sheet-close:hover {
-  background: rgba(0, 0, 0, .08);
+  background: var(--surface-hover);
 }
 
 .sheet-content {

@@ -8,6 +8,18 @@
     <meta name="description" content="Crux — твоя система тренировок и прогресса в скалолазании." />
     <title>Crux — тренируйся и забирайся выше</title>
     <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+    <script>
+      // Тема до первой отрисовки, чтобы не мигало. Та же логика — в src/theme/theme.ts.
+      (function () {
+        var pref = 'dark';
+        try { pref = localStorage.getItem('crux-theme') || 'dark'; } catch (e) {}
+        var tg = window.Telegram && window.Telegram.WebApp;
+        var theme = pref === 'light' || pref === 'dark' ? pref
+          : tg && tg.initData && tg.colorScheme ? tg.colorScheme
+          : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

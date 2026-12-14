@@ -1,9 +1,5 @@
-/** Цвет фона приложения — им же красим области Telegram за пределами страницы. */
-const APP_BACKGROUND = "#11120f";
-
 /**
- * Настраивает мини-приложение: фон за пределами страницы (виден при «оттягивании» скролла),
- * шапку и нижнюю панель Telegram — в цвет приложения.
+ * Настраивает мини-приложение. Фон, шапку и нижнюю панель Telegram красит тема (src/theme/theme.ts).
  */
 export const setupTelegramWebApp = () => {
   const webApp = window.Telegram?.WebApp;
@@ -12,11 +8,6 @@ export const setupTelegramWebApp = () => {
 
   webApp.ready();
   webApp.expand();
-  if (supports("6.1")) {
-    webApp.setBackgroundColor?.(APP_BACKGROUND);
-    webApp.setHeaderColor?.(APP_BACKGROUND);
-  }
-  if (supports("7.10")) webApp.setBottomBarColor?.(APP_BACKGROUND);
   // Свайп вниз по контенту больше не сворачивает приложение — скролл ведёт себя как обычно.
   if (supports("7.7")) webApp.disableVerticalSwipes?.();
 };

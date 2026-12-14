@@ -5,8 +5,10 @@ import './index.css'
 import App from './App.tsx'
 import { I18nProvider } from './i18n/I18nProvider'
 import { setupKeyboardDismiss, setupTelegramWebApp } from './shared/telegram/setup'
+import { setupTheme } from './theme/theme'
 
 setupTelegramWebApp();
+setupTheme();
 setupKeyboardDismiss();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

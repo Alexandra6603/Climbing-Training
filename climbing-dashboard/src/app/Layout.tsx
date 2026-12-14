@@ -55,7 +55,7 @@ export const Layout = ({ children }: Props) => {
   }, [menuOpen, settingsOpen]);
 
   return (
-    <div className="app-shell dark">
+    <div className="app-shell">
       <header className="app-header">
         <div className="app-header-inner">
           <a className="app-brand" href="/dashboard" aria-label={t.nav.home}>

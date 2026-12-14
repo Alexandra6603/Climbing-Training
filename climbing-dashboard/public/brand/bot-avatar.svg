@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Аватар бота Crux: лаймовый фон на весь квадрат (Telegram обрежет в круг), гора — по центру с запасом. -->
+  <rect width="512" height="512" fill="#c6f36a"/>
+  <g transform="translate(256 262) scale(11.5) translate(-12 -12)" fill="none" stroke="#11120f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+  </g>
+</svg>

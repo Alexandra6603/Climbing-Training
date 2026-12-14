@@ -6,6 +6,7 @@ import { useAuth } from '../features/auth/useAuth';
 import { telegramLinkUrl } from '../shared/telegram/links';
 import { useI18n, useT } from '../i18n/useI18n';
 import { LanguageToggle } from '../i18n/LanguageToggle';
+import { ThemeToggle } from '../theme/ThemeToggle';
 import type { Language } from '../i18n/language';
 
 type Identity =
@@ -44,6 +45,7 @@ export const SettingsPage = () => {
       <h1 className="timer-form-title">{t.title}</h1>
 
       <LanguageSection />
+      <ThemeSection />
 
       <h2 className="settings-section-title an-settings-title">{t.profileAndLogin}</h2>
       <div className="wk-card">
@@ -331,6 +333,20 @@ const LanguageSection = () => {
         <small className="profile-muted">{t.language.hint}</small>
       </div>
       {error && <p className="timer-form-error" role="alert">{error}</p>}
+    </>
+  );
+};
+
+/** Тема — настройка устройства, в профиль не сохраняем. */
+const ThemeSection = () => {
+  const t = useT();
+  return (
+    <>
+      <h2 className="settings-section-title an-settings-title">{t.theme.title}</h2>
+      <div className="settings-language">
+        <ThemeToggle />
+        <small className="profile-muted">{t.theme.hint}</small>
+      </div>
     </>
   );
 };
