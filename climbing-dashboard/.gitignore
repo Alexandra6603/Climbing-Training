@@ -40,3 +40,6 @@ backend/src/generated/prisma/
 *.njsproj
 *.sln
 *.sw?
+
+# Production secrets for docker compose
+.env.prod

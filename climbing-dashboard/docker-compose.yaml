@@ -1,0 +1,87 @@
+# Production-бэкенд: Postgres + API + Cloudflare Tunnel. Фронтенд живёт на Vercel.
+#
+# Наружу не открыт ни один порт: весь трафик приходит через cloudflared.
+# В Cloudflare Zero Trust → Networks → Tunnels у туннеля добавьте Public Hostname:
+#   <API_DOMAIN> (например api.crux-climb.ru)  →  HTTP  backend:3000
+# На Vercel задайте VITE_API_BASE_URL=https://<API_DOMAIN> и пересоберите фронт.
+#
+# Запуск:
+#   cp .env.prod.example .env.prod   # и заполнить
+#   docker compose --env-file .env.prod up -d --build
+
+name: crux
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: crux
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}
+      POSTGRES_DB: crux
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crux -d crux"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [internal]
+
+  # Одноразовый сервис: миграции + сид справочников (сид идемпотентный: upsert).
+  # Бэкенд стартует только после его успешного завершения.
+  migrate:
+    build:
+      context: ./backend
+      target: build
+    image: crux-backend-build
+    restart: "no"
+    command: ["sh", "-c", "npx prisma migrate deploy --config prisma7.config.ts && npx tsx prisma/seed.ts"]
+    environment:
+      DATABASE_URL: postgresql://crux:${POSTGRES_PASSWORD}@postgres:5432/crux
+      DIRECT_URL: postgresql://crux:${POSTGRES_PASSWORD}@postgres:5432/crux
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [internal]
+
+  backend:
+    build:
+      context: ./backend
+      target: runtime
+    image: crux-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATABASE_URL: postgresql://crux:${POSTGRES_PASSWORD}@postgres:5432/crux
+      # Адреса фронта на Vercel через запятую — для CORS.
+      FRONTEND_URL: ${FRONTEND_URL:?set FRONTEND_URL in .env.prod}
+      # Адрес фронта для ссылок в письмах; по умолчанию — первый из FRONTEND_URL.
+      APP_URL: ${APP_URL:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN in .env.prod}
+      TELEGRAM_ADMIN_IDS: ${TELEGRAM_ADMIN_IDS:-}
+      TELEGRAM_INIT_DATA_MAX_AGE_SECONDS: ${TELEGRAM_INIT_DATA_MAX_AGE_SECONDS:-86400}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [internal]
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env.prod}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [internal]
+
+volumes:
+  postgres-data:
+
+networks:
+  internal:
