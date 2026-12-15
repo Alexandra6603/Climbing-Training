@@ -122,9 +122,11 @@ export const deleteWorkout = async (req: Request, res: Response) => {
 
 export const addNote = async (req: Request, res: Response) => {
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
-  if (!text || text.length > 1000) throw badRequest('Текст заметки — от 1 до 1000 символов.');
+  if (text.length > 1000) throw badRequest('Текст заметки — до 1000 символов.');
+  const weightKg = optionalNumber(req.body?.weightKg, 0, 500, 'Вес', false);
+  if (!text && weightKg === null) throw badRequest('Запишите текст заметки или вес.');
   const date = parseDate(req.body?.date) ?? parseDate(new Date().toISOString().slice(0, 10))!;
-  const note = await workoutsService.addNote(req.authUser!.id, workoutId(req), String(req.params.itemId), date, text);
+  const note = await workoutsService.addNote(req.authUser!.id, workoutId(req), String(req.params.itemId), date, { text, weightKg });
   return res.status(201).json(note);
 };
 

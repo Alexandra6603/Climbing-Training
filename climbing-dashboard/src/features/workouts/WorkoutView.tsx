@@ -91,7 +91,7 @@ export const WorkoutView = () => {
                   {params && <span className="exercise-detail-chip exercise-load-chip">{params}</span>}
                   {item.exercise.withWeight && <span className="exercise-detail-chip">{t.weighted}</span>}
                 </div>
-                <ItemNotes workoutId={workout.id} itemId={item.id} notes={item.notes} onChange={(notes) => setNotes(item.id, notes)} />
+                <ItemNotes workoutId={workout.id} itemId={item.id} withWeight={item.exercise.withWeight} notes={item.notes} onChange={(notes) => setNotes(item.id, notes)} />
               </li>
             );
           })}

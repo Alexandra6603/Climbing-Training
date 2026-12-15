@@ -3,12 +3,10 @@ import { UsersRound } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { errorMessage } from "../../api/api";
 import { groupsApi, personName, type InvitePreview } from "../../api/groups/service";
-import { useAuth } from "../auth/useAuth";
 import { useT } from "../../i18n/useI18n";
 
 export const JoinGroup = () => {
   const { code = "" } = useParams<{ code: string }>();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const t = useT().joinGroup;
   const [preview, setPreview] = useState<InvitePreview | null>(null);
@@ -42,10 +40,10 @@ export const JoinGroup = () => {
             <h1 className="wk-join-title">{preview.group.name}</h1>
             <p className="wk-panel-hint">{t.meta(personName(preview.trainer), preview.group.memberCount)}</p>
             <p className="wk-panel-hint">{t.explain}</p>
-            {preview.alreadyMember ? (
-              <button type="button" className="timer-primary" onClick={() => navigate(`/groups/${preview.group.id}`, { replace: true })}>{t.alreadyMember}</button>
-            ) : user?.profileType !== "CLIMBER" ? (
-              <p className="timer-form-error">{t.trainerCantJoin}</p>
+            {preview.alreadyMember || preview.isOwnGroup ? (
+              <button type="button" className="timer-primary" onClick={() => navigate(`/groups/${preview.group.id}`, { replace: true })}>
+                {preview.isOwnGroup ? t.ownGroup : t.alreadyMember}
+              </button>
             ) : (
               <button type="button" className="timer-primary" disabled={joining} onClick={() => void join()}>
                 {joining ? t.joining : t.join}

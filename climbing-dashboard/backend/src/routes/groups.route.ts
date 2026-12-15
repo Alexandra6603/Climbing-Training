@@ -21,4 +21,5 @@ export const invitesRouter = Router();
 invitesRouter.use(requireAuth);
 
 invitesRouter.get('/:code', previewInvite);
-invitesRouter.post('/:code/join', requireRole('CLIMBER'), joinByInvite);
+// Вступить может и тренер — он тоже ходит на тренировки к другим тренерам.
+invitesRouter.post('/:code/join', joinByInvite);

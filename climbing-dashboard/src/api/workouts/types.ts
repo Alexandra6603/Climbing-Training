@@ -31,7 +31,9 @@ export type WorkoutNote = {
   id: string;
   userId: string;
   date: string;
+  /** Пустая строка, если записан только вес. */
   text: string;
+  weightKg: number | null;
   createdAt: string;
   user: Person;
 };

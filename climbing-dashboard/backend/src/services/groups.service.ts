@@ -1,5 +1,5 @@
 import { groupsRepository } from '../repositories/groups.repository.js';
-import { forbidden, notFound } from '../http/errors.js';
+import { badRequest, forbidden, notFound } from '../http/errors.js';
 
 const groupNotFound = () => notFound('Группа не найдена.');
 
@@ -80,12 +80,14 @@ export const groupsService = {
       group: { id: group.id, name: group.name, memberCount: group._count.members },
       trainer: group.trainer,
       alreadyMember: await groupsRepository.isMember(group.id, userId),
+      isOwnGroup: group.trainerId === userId,
     };
   },
 
   async join(userId: string, inviteCode: string) {
     const group = await groupsRepository.findByInvite(inviteCode);
     if (!group) throw notFound('Приглашение недействительно. Попросите у тренера новую ссылку.');
+    if (group.trainerId === userId) throw badRequest('Это ваша группа — вы в ней тренер.');
     await groupsRepository.addMember(group.id, userId);
     return { id: group.id, name: group.name };
   },

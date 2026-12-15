@@ -643,16 +643,22 @@ button, a { font: inherit; }
 .wk-notes-list li { display: flex; align-items: center; gap: 10px; font-size: 12px; }
 .wk-note-date { flex: 0 0 auto; min-width: 120px; color: var(--acid-text); font-variant-numeric: tabular-nums; }
 .wk-note-text { flex: 1; min-width: 0; color: var(--text-2); white-space: pre-wrap; }
-.wk-note-form { display: flex; gap: 6px; }
-.wk-note-form input { min-width: 0; min-height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 3px; color: var(--text); background: var(--surface-1); font-size: 12px; color-scheme: var(--scheme); }
+.wk-note-form { display: flex; align-items: center; gap: 6px; }
+.wk-note-form input { box-sizing: border-box; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 3px; color: var(--text); background: var(--surface-1); font-size: 12px; color-scheme: var(--scheme); }
 .wk-note-form input[type="date"] { flex: 0 0 140px; -webkit-appearance: none; appearance: none; }
 .wk-note-form input[type="date"]::-webkit-date-and-time-value { text-align: left; }
-.wk-note-form input:not([type]) { flex: 1; }
+.wk-note-form .wk-note-text-input { flex: 1; }
+.wk-note-form .wk-note-weight { flex: 0 0 64px; }
+.wk-note-form .wk-note-weight[aria-invalid="true"] { border-color: var(--danger-text); }
+.wk-note-weight-value { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Значение даты в WebKit прилипает к верху поля, если высоту не задать через line-height. */
+.app-shell .wk-note-form input[type="date"] { line-height: 32px; }
 .wk-note-form input:focus { border-color: var(--acid-line-strong); outline: none; }
 @media (max-width: 640px) {
   .wk-timer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wk-note-form { flex-wrap: wrap; }
   .wk-note-form input[type="date"] { flex-basis: 100%; width: 100%; max-width: 100%; }
+  .wk-note-form .wk-note-weight { flex-basis: 64px; }
   .wk-note-form button { flex: 0 0 auto; }
   .wk-note-date { min-width: 0; }
   .wk-notes-list li { flex-wrap: wrap; gap: 2px 8px; }

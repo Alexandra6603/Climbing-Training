@@ -49,8 +49,11 @@ const fields = (items: WorkoutFields['exercises'] = []): WorkoutFields => ({
 const visibleWorkout = (createdById: string) => ({
   id: 'workout-1',
   createdById,
-  exercises: [{ id: 'item-1', exerciseId: exercises.pullups.id }],
-  _count: { exercises: 1 },
+  exercises: [
+    { id: 'item-1', exerciseId: exercises.pullups.id, exercise: exercises.pullups },
+    { id: 'item-2', exerciseId: exercises.pushups.id, exercise: exercises.pushups },
+  ],
+  _count: { exercises: 2 },
 });
 
 const status = (promise: Promise<unknown>) =>
@@ -212,21 +215,22 @@ describe('canEdit', () => {
 
 describe('заметки', () => {
   const date = new Date('2026-12-11');
+  const ok = { text: 'ок', weightKg: null };
 
   it('нельзя оставить заметку к невидимой тренировке', async () => {
     workouts.findVisible.mockResolvedValue(null);
-    expect(await status(workoutsService.addNote(climber.id, 'workout-1', 'item-1', date, 'ок'))).toBe(404);
+    expect(await status(workoutsService.addNote(climber.id, 'workout-1', 'item-1', date, ok))).toBe(404);
     expect(workouts.addNote).not.toHaveBeenCalled();
   });
 
   it('нельзя оставить заметку к упражнению из другой тренировки', async () => {
-    expect(await status(workoutsService.addNote(climber.id, 'workout-1', 'item-other', date, 'ок'))).toBe(404);
+    expect(await status(workoutsService.addNote(climber.id, 'workout-1', 'item-other', date, ok))).toBe(404);
     expect(workouts.addNote).not.toHaveBeenCalled();
   });
 
   it('заметка записывается от имени того, кто её пишет', async () => {
-    await workoutsService.addNote(climber.id, 'workout-1', 'item-1', date, 'ок');
-    expect(workouts.addNote).toHaveBeenCalledWith('item-1', climber.id, date, 'ок');
+    await workoutsService.addNote(climber.id, 'workout-1', 'item-1', date, ok);
+    expect(workouts.addNote).toHaveBeenCalledWith('item-1', climber.id, date, ok);
   });
 
   const note = (userId: string) => ({

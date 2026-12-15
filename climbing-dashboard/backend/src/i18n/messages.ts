@@ -48,6 +48,7 @@ const exact: Record<string, string> = {
   'Управлять группой может только её тренер.': 'Only the group coach can manage it.',
   'Участник не найден.': 'Member not found.',
   'Приглашение недействительно. Попросите у тренера новую ссылку.': 'This invite is invalid. Ask your coach for a new link.',
+  'Это ваша группа — вы в ней тренер.': 'This is your own group — you coach it.',
 
   // Нормативы
   'Укажите норматив и корректное числовое значение.': 'Choose a standard and enter a valid number.',
@@ -80,7 +81,9 @@ const exact: Record<string, string> = {
   'У каждого упражнения должен быть exerciseId.': 'Every exercise needs an exerciseId.',
   'Некорректный id упражнения тренировки.': 'Invalid workout exercise id.',
   'Укажите, для кого тренировка: SELF, GROUP с groupId или USER с userId.': 'Specify who the workout is for: SELF, GROUP with groupId, or USER with userId.',
-  'Текст заметки — от 1 до 1000 символов.': 'Note must be 1 to 1000 characters.',
+  'Текст заметки — до 1000 символов.': 'Note must be up to 1000 characters.',
+  'Запишите текст заметки или вес.': 'Enter a note or a weight.',
+  'Вес можно записать только у упражнения с отягощением.': 'Weight can only be recorded for a weighted exercise.',
   'Тренировка не найдена.': 'Workout not found.',
   'Назначать тренировки другим может только тренер.': 'Only coaches can assign workouts to others.',
   'Это не ваша группа.': 'This is not your group.',

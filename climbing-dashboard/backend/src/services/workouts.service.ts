@@ -1,4 +1,4 @@
-import { workoutsRepository, type WorkoutFields, type WorkoutTarget } from '../repositories/workouts.repository.js';
+import { workoutsRepository, type NoteEntry, type WorkoutFields, type WorkoutTarget } from '../repositories/workouts.repository.js';
 import { groupsRepository } from '../repositories/groups.repository.js';
 import { badRequest, forbidden, notFound } from '../http/errors.js';
 
@@ -110,11 +110,15 @@ export const workoutsService = {
   },
 
   /** Записать заметку может любой, кто видит тренировку; запись принадлежит ему. */
-  async addNote(actorId: string, workoutId: string, itemId: string, date: Date, text: string) {
+  async addNote(actorId: string, workoutId: string, itemId: string, date: Date, entry: NoteEntry) {
     const workout = await workoutsRepository.findVisible(actorId, workoutId);
     if (!workout) throw workoutNotFound();
-    if (!workout.exercises.some(({ id }) => id === itemId)) throw notFound('Упражнение не найдено в тренировке.');
-    return workoutsRepository.addNote(itemId, actorId, date, text);
+    const item = workout.exercises.find(({ id }) => id === itemId);
+    if (!item) throw notFound('Упражнение не найдено в тренировке.');
+    if (entry.weightKg !== null && !item.exercise.withWeight) {
+      throw badRequest('Вес можно записать только у упражнения с отягощением.');
+    }
+    return workoutsRepository.addNote(itemId, actorId, date, entry);
   },
 
   async deleteNote(actorId: string, workoutId: string, itemId: string, noteId: string) {

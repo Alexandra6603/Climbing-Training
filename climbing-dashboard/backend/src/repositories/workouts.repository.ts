@@ -33,6 +33,9 @@ export type WorkoutFields = {
   exercises: WorkoutItemInput[];
 };
 
+/** Запись к упражнению: текст (может быть пустым, если указан вес) и вес в кг. */
+export type NoteEntry = { text: string; weightKg: number | null };
+
 export type WorkoutTarget = { userId: string; groupId?: never } | { groupId: string; userId?: never };
 
 /**
@@ -138,9 +141,9 @@ export const workoutsRepository = {
     return prisma.workout.delete({ where: { id: workoutId } });
   },
 
-  addNote(workoutExerciseId: string, userId: string, date: Date, text: string) {
+  addNote(workoutExerciseId: string, userId: string, date: Date, { text, weightKg }: NoteEntry) {
     return prisma.workoutExerciseNote.create({
-      data: { workoutExerciseId, userId, date, text },
+      data: { workoutExerciseId, userId, date, text, weightKg },
       include: { user: { select: personSelect } },
     });
   },

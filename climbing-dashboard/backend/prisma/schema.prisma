@@ -249,7 +249,10 @@ model WorkoutExerciseNote {
   workoutExerciseId String
   userId            String
   date              DateTime        @db.Date
+  /// Пустая строка, если записан только вес.
   text              String
+  /// Вес, с которым выполнено упражнение, — только у упражнений с отягощением.
+  weightKg          Float?
   createdAt         DateTime        @default(now())
   workoutExercise   WorkoutExercise @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
   user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)

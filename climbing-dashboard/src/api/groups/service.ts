@@ -31,6 +31,8 @@ export type InvitePreview = {
   group: { id: string; name: string; memberCount: number };
   trainer: Person;
   alreadyMember: boolean;
+  /** Приглашение в группу, которую ведёт сам пользователь. */
+  isOwnGroup: boolean;
 };
 
 const groupPath = (groupId: string) => `/groups/${encodeURIComponent(groupId)}`;

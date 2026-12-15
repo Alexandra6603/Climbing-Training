@@ -24,7 +24,7 @@ export const workoutsApi = {
   async delete(workoutId: string) {
     await api.delete(workoutPath(workoutId));
   },
-  async addNote(workoutId: string, itemId: string, note: { date: string; text: string }): Promise<WorkoutNote> {
+  async addNote(workoutId: string, itemId: string, note: { date: string; text: string; weightKg: number | null }): Promise<WorkoutNote> {
     const { data } = await api.post<WorkoutNote>(`${workoutPath(workoutId)}/exercises/${encodeURIComponent(itemId)}/notes`, note);
     return data;
   },

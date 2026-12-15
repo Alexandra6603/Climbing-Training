@@ -8,7 +8,8 @@ import { useAuth } from "../auth/useAuth";
 import { WorkoutCards } from "./WorkoutCards";
 import { useT } from "../../i18n/useI18n";
 
-type Filter = "ALL" | "MINE" | "OTHERS";
+/** ASSIGNED — то, что тренер назначил ученикам и группам; FROM_COACH — назначенное пользователю другими. */
+type Filter = "ALL" | "MINE" | "ASSIGNED" | "FROM_COACH";
 
 export const WorkoutList = () => {
   const { user } = useAuth();
@@ -27,14 +28,19 @@ export const WorkoutList = () => {
       .finally(() => setLoading(false));
   }, [t]);
 
-  const isPersonal = (workout: WorkoutSummary) => workout.userId === user?.id && workout.createdById === user?.id;
+  const kind = (workout: WorkoutSummary): Exclude<Filter, "ALL"> => {
+    if (workout.createdById !== user?.id) return "FROM_COACH";
+    return workout.userId === user?.id ? "MINE" : "ASSIGNED";
+  };
+  // Тренер тоже может ходить в чужие группы — тогда у него появляется и «От тренера».
+  const hasFromCoach = workouts.some((workout) => kind(workout) === "FROM_COACH");
   const filters: { id: Filter; title: string }[] = [
     { id: "ALL", title: t.filterAll },
     { id: "MINE", title: t.filterMine },
-    { id: "OTHERS", title: isTrainer ? t.filterOthersTrainer : t.filterOthersClimber },
+    ...(isTrainer ? [{ id: "ASSIGNED" as const, title: t.filterOthersTrainer }] : []),
+    ...(!isTrainer || hasFromCoach ? [{ id: "FROM_COACH" as const, title: t.filterOthersClimber }] : []),
   ];
-  const visible = workouts.filter((workout) =>
-    filter === "ALL" || (filter === "MINE" ? isPersonal(workout) : !isPersonal(workout)));
+  const visible = workouts.filter((workout) => filter === "ALL" || kind(workout) === filter);
 
   return (
     <section className="exercise-library">
@@ -61,7 +67,7 @@ export const WorkoutList = () => {
 
       {loading ? <div className="exercise-empty">{t.loadingList}</div>
         : error ? <div className="exercise-empty" role="alert">{error}</div>
-        : <WorkoutCards workouts={visible} empty={filter === "OTHERS" && !isTrainer ? t.emptyFromCoach : t.empty} />}
+        : <WorkoutCards workouts={visible} empty={filter === "FROM_COACH" ? t.emptyFromCoach : t.empty} />}
     </section>
   );
 };

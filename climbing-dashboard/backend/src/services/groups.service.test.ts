@@ -156,3 +156,20 @@ describe('приглашения', () => {
     expect(JSON.stringify(preview)).not.toContain(MEMBER);
   });
 });
+
+describe('groupsService.join', () => {
+  beforeEach(() => {
+    repo.findByInvite.mockResolvedValue({ ...group, _count: { members: 2 } } as never);
+    repo.addMember.mockClear();
+  });
+
+  it('тренер может вступить в чужую группу', async () => {
+    await expect(groupsService.join('other-trainer', group.inviteCode)).resolves.toEqual({ id: group.id, name: group.name });
+    expect(repo.addMember).toHaveBeenCalledWith(group.id, 'other-trainer');
+  });
+
+  it('в свою группу тренер вступить не может', async () => {
+    expect(await status(groupsService.join(TRAINER, group.inviteCode))).toBe(400);
+    expect(repo.addMember).not.toHaveBeenCalled();
+  });
+});
