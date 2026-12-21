@@ -2,11 +2,29 @@ import type { Request, Response } from 'express';
 import { standardsService } from '../services/standards.service.js';
 
 export const getStandards = async (
-  _req: Request,
+  req: Request,
   res: Response,
 ) => {
-  const standards = await standardsService.getStandards();
+  // ?userId=<ученик> — тренер смотрит нормативы ученика, включая его личные.
+  const userId = typeof req.query.userId === 'string' && req.query.userId ? req.query.userId : null;
+  const standards = userId && userId !== req.authUser!.id
+    ? await standardsService.getStudentStandards(req.authUser!, userId)
+    : await standardsService.getStandards(req.authUser!.id);
   return res.json(standards);
+};
+
+/** Личный норматив: { name, unit }. Есть у всех, у тренера тоже. */
+export const createStandard = async (req: Request, res: Response) => {
+  return res.status(201).json(await standardsService.createStandard(req.authUser!.id, req.body));
+};
+
+export const updateStandard = async (req: Request, res: Response) => {
+  return res.json(await standardsService.updateStandard(req.authUser!.id, String(req.params.standardId), req.body));
+};
+
+export const deleteStandard = async (req: Request, res: Response) => {
+  await standardsService.deleteStandard(req.authUser!.id, String(req.params.standardId));
+  return res.status(204).send();
 };
 
 export const getStandardsAttempts = async (
@@ -142,5 +160,21 @@ export const deleteLatestStandardsAttempt = async (
     });
   }
 
+  return res.status(204).send();
+};
+
+/** Прошлые сдачи задним числом: { entries: [{ date: 'YYYY-MM-DD', values: { [standardId]: число } }] }. */
+export const addStandardsHistory = async (req: Request, res: Response) => {
+  const attempts = await standardsService.addHistory(req.authUser!.id, req.body?.entries);
+  return res.status(201).json(attempts);
+};
+
+export const updateStandardsHistory = async (req: Request, res: Response) => {
+  const attempt = await standardsService.updateHistory(req.authUser!.id, String(req.params.attemptId), req.body);
+  return res.json(attempt);
+};
+
+export const deleteStandardsHistory = async (req: Request, res: Response) => {
+  await standardsService.deleteHistory(req.authUser!.id, String(req.params.attemptId));
   return res.status(204).send();
 };

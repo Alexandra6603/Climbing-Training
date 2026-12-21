@@ -44,6 +44,7 @@ export const standardsAttempts: StandardsAttempt[] = [
     id: "2026-05",
     date: "2026-05-12T13:56:34.813Z",
     status: 'completed',
+    source: 'app',
     values: {
       deadHangLeft: 31,
       deadHangRight: 31,
@@ -58,6 +59,7 @@ export const standardsAttempts: StandardsAttempt[] = [
     id: "2025-12",
     date: "2025-12-12T13:56:34.813Z",
     status: 'completed',
+    source: 'app',
     values: {
       deadHangLeft: 23,
       deadHangRight: 25,

@@ -8,96 +8,105 @@ datasource db {
 }
 
 model Standard {
-  id     String @id
+  id        String   @id @default(cuid())
   /// Название по-русски; nameEn — по-английски (интерфейс выбирает по языку пользователя).
-  name   String
-  nameEn String?
-  unit   String
+  /// У личных нормативов nameEn пустой — показываем как ввёл автор.
+  name      String
+  nameEn    String?
+  unit      String
+  /// null — норматив из общего каталога (только чтение), иначе — личный норматив пользователя.
+  /// Личные нормативы есть у всех, у тренера тоже: тренер сам тренируется.
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
 
-  values StandardAttemptValue[]
-  exerciseLeftLoads Exercise[] @relation("ExerciseLoadLeft")
-  exerciseRightLoads Exercise[] @relation("ExerciseLoadRight")
+  values             StandardAttemptValue[]
+  exerciseLeftLoads  Exercise[]             @relation("ExerciseLoadLeft")
+  exerciseRightLoads Exercise[]             @relation("ExerciseLoadRight")
+
+  @@index([userId])
 }
 
 model Exercise {
-  id                String   @id @default(cuid())
-  category          String
-  name              String
-  description       String?
+  id                 String            @id @default(cuid())
+  category           String
+  name               String
+  description        String?
   /// Английские версии текстов каталога. У личных упражнений пустые — их показываем как ввёл автор.
-  nameEn            String?
-  descriptionEn     String?
-  repetitionsEn     String?
-  footSupportEn     String?
+  nameEn             String?
+  descriptionEn      String?
+  repetitionsEn      String?
+  footSupportEn      String?
   /// REPS — на повторы, TIMER — по таймеру (работа/отдых)
-  format            String   @default("REPS")
-  withWeight        Boolean  @default(false)
-  reps              Int?
+  format             String            @default("REPS")
+  withWeight         Boolean           @default(false)
+  reps               Int?
   /// null — общее упражнение из каталога, иначе — личное упражнение пользователя
-  userId            String?
-  user              User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workSeconds       Int?
-  restSeconds       Int?
-  cycles            Int?
-  sets              Int?
-  restBetweenSets   Int?
+  userId             String?
+  user               User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workSeconds        Int?
+  restSeconds        Int?
+  cycles             Int?
+  sets               Int?
+  restBetweenSets    Int?
   restBetweenSetsMax Int?
-  repetitions       String?
-  loadPercent       Int?
-  loadStandardLeft  String?
-  loadStandardRight String?
-  standardLeft      Standard? @relation("ExerciseLoadLeft", fields: [loadStandardLeft], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  standardRight     Standard? @relation("ExerciseLoadRight", fields: [loadStandardRight], references: [id], onDelete: SetNull, onUpdate: Cascade)
-  edgeSizeMm        String?
-  footSupport       String?
-  sortOrder         Int      @default(0)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-  workoutItems      WorkoutExercise[]
+  repetitions        String?
+  loadPercent        Int?
+  loadStandardLeft   String?
+  loadStandardRight  String?
+  standardLeft       Standard?         @relation("ExerciseLoadLeft", fields: [loadStandardLeft], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  standardRight      Standard?         @relation("ExerciseLoadRight", fields: [loadStandardRight], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  edgeSizeMm         String?
+  footSupport        String?
+  sortOrder          Int               @default(0)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  workoutItems       WorkoutExercise[]
 
   @@index([category, sortOrder])
   @@index([userId])
 }
 
 model User {
-  id          String        @id @default(cuid())
-  username    String?
-  firstName   String
-  lastName    String?
-  photoUrl    String?
-  profileType String?
+  id                String                @id @default(cuid())
+  username          String?
+  firstName         String
+  lastName          String?
+  photoUrl          String?
+  profileType       String?
   /// Язык интерфейса и писем: "ru" | "en". null — ещё не выбран, интерфейс берёт язык Telegram/браузера.
-  language    String?
-  isAdmin     Boolean       @default(false)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  sessions    AuthSession[]
-  identities  UserIdentity[]
+  language          String?
+  isAdmin           Boolean               @default(false)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+  sessions          AuthSession[]
+  identities        UserIdentity[]
   telegramLinkCodes TelegramLinkCode[]
   standardsAttempts StandardsAttempt[]
-  timers      Timer[]
-  exercises   Exercise[]
-  coachedGroups Group[]       @relation("GroupTrainer")
-  memberships   GroupMember[]
-  workoutNotes  WorkoutExerciseNote[]
-  workouts        Workout[]   @relation("WorkoutAssignee")
-  createdWorkouts Workout[]   @relation("WorkoutCreator")
-  analyticsEvents AnalyticsEvent[]
+  standards         Standard[]
+  timers            Timer[]
+  exercises         Exercise[]
+  coachedGroups     Group[]               @relation("GroupTrainer")
+  memberships       GroupMember[]
+  workoutNotes      WorkoutExerciseNote[]
+  workouts          Workout[]             @relation("WorkoutAssignee")
+  createdWorkouts   Workout[]             @relation("WorkoutCreator")
+  analyticsEvents   AnalyticsEvent[]
 }
 
 /// Способ входа пользователя. У одного User может быть несколько: Telegram, почта с паролем, позже Google/Apple.
 /// provider = "telegram" → providerId = Telegram ID; provider = "password" → providerId = почта в нижнем регистре.
 /// passwordHash заполнен только у "password" — это проверяет CHECK-ограничение в миграции.
 model UserIdentity {
-  id           String   @id @default(cuid())
+  id           String       @id @default(cuid())
   userId       String
   provider     String
   providerId   String
   passwordHash String?
   /// Когда почта подтверждена (по ссылке из письма или сбросом пароля). Только для "password".
   verifiedAt   DateTime?
-  createdAt    DateTime @default(now())
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime     @default(now())
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   emailTokens  EmailToken[]
 
   @@unique([provider, providerId])
@@ -120,13 +129,13 @@ model EmailToken {
 
 /// Группа тренера. Скалолазы вступают по ссылке-приглашению с inviteCode.
 model Group {
-  id         String   @id @default(cuid())
+  id         String        @id @default(cuid())
   name       String
   trainerId  String
-  inviteCode String   @unique
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  trainer    User     @relation("GroupTrainer", fields: [trainerId], references: [id], onDelete: Cascade)
+  inviteCode String        @unique
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  trainer    User          @relation("GroupTrainer", fields: [trainerId], references: [id], onDelete: Cascade)
   members    GroupMember[]
   workouts   Workout[]
 
@@ -147,18 +156,18 @@ model GroupMember {
 /// Тренировка назначена ровно одному адресату: userId (личная или индивидуальная от тренера)
 /// либо groupId (для всей группы). Это проверяет CHECK-ограничение в миграции.
 model Workout {
-  id          String    @id @default(cuid())
+  id          String            @id @default(cuid())
   name        String
-  date        DateTime? @db.Date
+  date        DateTime?         @db.Date
   note        String?
   createdById String
   userId      String?
   groupId     String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  createdBy   User      @relation("WorkoutCreator", fields: [createdById], references: [id], onDelete: Cascade)
-  user        User?     @relation("WorkoutAssignee", fields: [userId], references: [id], onDelete: Cascade)
-  group       Group?    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  createdBy   User              @relation("WorkoutCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  user        User?             @relation("WorkoutAssignee", fields: [userId], references: [id], onDelete: Cascade)
+  group       Group?            @relation(fields: [groupId], references: [id], onDelete: Cascade)
   exercises   WorkoutExercise[]
 
   @@index([userId, date])
@@ -167,12 +176,12 @@ model Workout {
 }
 
 model WorkoutExercise {
-  id         String   @id @default(cuid())
-  workoutId  String
-  exerciseId String
-  position   Int
+  id              String                @id @default(cuid())
+  workoutId       String
+  exerciseId      String
+  position        Int
   /// Комментарий автора тренировки (задание: вес, зацеп, темп).
-  note       String?
+  note            String?
   /// Параметры таймера — обязательны, если упражнение в формате TIMER, иначе null.
   prepSeconds     Int?
   workSeconds     Int?
@@ -184,27 +193,27 @@ model WorkoutExercise {
   targetSets      Int?
   targetReps      Int?
   targetWeightKg  Float?
-  workout    Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
-  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
-  notes      WorkoutExerciseNote[]
+  workout         Workout               @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise        Exercise              @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  notes           WorkoutExerciseNote[]
 
   @@index([workoutId, position])
   @@index([exerciseId])
 }
 
 model Timer {
-  id               String   @id @default(cuid())
-  name             String
-  prep             Int
-  work             Int
-  rest             Int
-  cycles           Int
-  sets             Int
-  restBetweenSets  Int
-  userId           String
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id              String   @id @default(cuid())
+  name            String
+  prep            Int
+  work            Int
+  rest            Int
+  cycles          Int
+  sets            Int
+  restBetweenSets Int
+  userId          String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -221,13 +230,16 @@ model AuthSession {
 }
 
 model StandardsAttempt {
-  id        String   @id @default(cuid())
-  date      DateTime
-  status    String
-  userId    String?
+  id     String   @id @default(cuid())
+  date   DateTime
+  status String
+  /// app — сдача в приложении (правило «раз в 3 месяца», завершение);
+  /// manual — прошлая сдача, внесённая задним числом: её можно править и удалять в любой момент.
+  source String   @default("app")
+  userId String?
 
   values StandardAttemptValue[]
-  user   User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -238,7 +250,7 @@ model StandardAttemptValue {
   value      Int
 
   attempt  StandardsAttempt @relation(fields: [attemptId], references: [id])
-  standard Standard         @relation(fields: [standardId], references: [id])
+  standard Standard         @relation(fields: [standardId], references: [id], onDelete: Cascade)
 
   @@id([attemptId, standardId])
 }

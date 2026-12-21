@@ -54,6 +54,18 @@ const exact: Record<string, string> = {
   'Укажите норматив и корректное числовое значение.': 'Choose a standard and enter a valid number.',
   'Некорректное значение норматива.': 'Invalid standard value.',
   'Норматив не найден.': 'Standard not found.',
+  'Укажите название норматива.': 'Enter the standard name.',
+  'Выберите единицу: кг, см, секунды или повторения.': 'Choose a unit: kg, cm, seconds or reps.',
+  'Норматив с таким названием уже есть.': 'A standard with this name already exists.',
+  'Единицу нельзя поменять: по нормативу уже есть результаты.': 'The unit can’t be changed: this standard already has results.',
+  'Добавьте хотя бы одну сдачу.': 'Add at least one test.',
+  'Сдача не найдена.': 'Test not found.',
+  'Некорректная сдача.': 'Invalid test entry.',
+  'Укажите дату сдачи.': 'Enter the test date.',
+  'Некорректная дата сдачи.': 'Invalid test date.',
+  'Дата сдачи не может быть в будущем.': 'The test date can’t be in the future.',
+  'Укажите значения нормативов.': 'Enter the standard values.',
+  'Укажите хотя бы одно значение норматива.': 'Enter at least one standard value.',
   'Новую попытку можно добавить не чаще одного раза в три месяца.': 'You can add a new attempt at most once every three months.',
   'Укажите попытку, норматив и корректное числовое значение.': 'Choose an attempt and a standard, and enter a valid number.',
   'Попытка не найдена.': 'Attempt not found.',
@@ -109,6 +121,7 @@ const fields: Record<string, string> = {
   'Вес': 'Weight',
   'Комментарий к упражнению': 'Exercise comment',
   'Заметка': 'Note',
+  'Название': 'Name',
 };
 const field = (name: string) => fields[name] ?? name;
 
@@ -120,6 +133,8 @@ const patterns: [RegExp, (match: RegExpMatchArray) => string][] = [
   [/^(.+): число от (.+) до (.+)\.$/, (m) => `${field(m[1])}: a number from ${m[2]} to ${m[3]}.`],
   [/^Список упражнений обязателен, максимум (\d+)\.$/, (m) => `Exercise list is required, up to ${m[1]}.`],
   [/^Задайте все параметры таймера для «(.+)»\.$/, (m) => `Set all timer parameters for “${m[1]}”.`],
+  [/^Можно завести не больше (\d+) своих нормативов\.$/, (m) => `You can create at most ${m[1]} of your own standards.`],
+  [/^За раз можно внести не больше (\d+) сдач\.$/, (m) => `You can add at most ${m[1]} tests at once.`],
   [/^Период — одно из: (.+) дней\.$/, (m) => `Period must be one of: ${m[1]} days.`],
 ];
 
