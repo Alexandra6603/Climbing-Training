@@ -31,10 +31,10 @@ async function resolveTarget(actor: Actor, target: TargetInput): Promise<Workout
 
 /**
  * Проверяет, что упражнения доступны автору, и приводит параметры таймера к формату упражнения:
- * для TIMER они обязательны, для остальных — сбрасываются. Задание (подходы, повторения, вес) —
+ * для TIMER они обязательны (кроме копирования), для остальных — сбрасываются. Задание (подходы, повторения, вес) —
  * только у упражнений на повторы, вес — только если упражнение с отягощением.
  */
-async function normalizeExercises(actorId: string, fields: WorkoutFields): Promise<WorkoutFields> {
+async function normalizeExercises(actorId: string, fields: WorkoutFields, { requireTimer = true } = {}): Promise<WorkoutFields> {
   const ids = [...new Set(fields.exercises.map(({ exerciseId }) => exerciseId))];
   const exercises = ids.length ? await workoutsRepository.findUsableExercises(actorId, ids) : [];
   if (exercises.length !== ids.length) throw badRequest('Некоторые упражнения не найдены или недоступны.');
@@ -49,6 +49,8 @@ async function normalizeExercises(actorId: string, fields: WorkoutFields): Promi
         const empty = !target || (target.sets === null && target.reps === null && target.weightKg === null);
         return { ...item, timer: null, target: empty ? null : target };
       }
+      // При копировании переносим как есть: упражнение могли перевести на таймер уже после сохранения тренировки.
+      if (!item.timer && !requireTimer) return { ...item, target: null };
       if (!item.timer) throw badRequest(`Задайте все параметры таймера для «${exercise.name}».`);
       return { ...item, target: null };
     }),
@@ -89,6 +91,40 @@ export const workoutsService = {
     const normalized = await normalizeExercises(actor.id, { ...fields, exercises: fields.exercises.map(({ id: _id, ...item }) => item) });
     const workout = await workoutsRepository.create(actor.id, resolved, normalized);
     return this.get(actor.id, workout.id);
+  },
+
+  /**
+   * Копирует содержимое тренировки (название, заметку, упражнения с заданиями) на другие даты
+   * и/или другим адресатам. Копировать может только автор (в чужой тренировке бывают личные упражнения
+   * автора, недоступные другим). Права на адресата проверяются так же, как при создании.
+   * Личные заметки к упражнениям не копируются. name — новое название копий, null — как у исходной.
+   */
+  async copy(actor: Actor, workoutId: string, copies: { target: TargetInput; date: Date | null }[], name: string | null = null) {
+    await requireAuthor(actor.id, workoutId);
+    const source = await workoutsRepository.findVisible(actor.id, workoutId);
+    if (!source) throw workoutNotFound();
+    const fields = await normalizeExercises(actor.id, {
+      name: name ?? source.name,
+      date: null,
+      note: source.note,
+      exercises: source.exercises.map((item) => ({
+        exerciseId: item.exerciseId,
+        note: item.note,
+        timer: item.workSeconds === null ? null : {
+          prepSeconds: item.prepSeconds ?? 0,
+          workSeconds: item.workSeconds,
+          restSeconds: item.restSeconds ?? 0,
+          cycles: item.cycles ?? 1,
+          sets: item.sets ?? 1,
+          restBetweenSets: item.restBetweenSets ?? 0,
+        },
+        target: { sets: item.targetSets, reps: item.targetReps, weightKg: item.targetWeightKg },
+      })),
+    }, { requireTimer: false });
+    const resolved = [];
+    for (const { target, date } of copies) resolved.push({ target: await resolveTarget(actor, target), date });
+    const created = await workoutsRepository.createCopies(actor.id, resolved, fields);
+    return { ids: created.map(({ id }) => id) };
   },
 
   /** Адресата после создания не меняем: проще пересоздать, чем разбираться с правами переноса. */

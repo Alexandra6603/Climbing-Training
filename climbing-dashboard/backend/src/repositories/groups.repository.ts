@@ -57,6 +57,10 @@ export const groupsRepository = {
     return prisma.group.update({ where: { id: groupId }, data: { name } });
   },
 
+  setLevel(groupId: string, levelId: string | null) {
+    return prisma.group.update({ where: { id: groupId }, data: { levelId } });
+  },
+
   regenerateInvite(groupId: string) {
     return prisma.group.update({ where: { id: groupId }, data: { inviteCode: newInviteCode() } });
   },

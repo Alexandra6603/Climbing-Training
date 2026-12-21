@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Pencil, Plus, Search, Tag, Trash2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { exercisesApi, type Exercise } from "../../api/exercises/service";
 import { errorMessage } from "../../api/api";
@@ -7,6 +7,10 @@ import { exerciseGroups as groups, findExerciseGroup } from "./exerciseGroups";
 import { standardsApi } from "../../api/standards/service";
 import type { StandardsAttempt } from "../../api/standards/types";
 import { useI18n } from "../../i18n/useI18n";
+import { useAuth } from "../auth/useAuth";
+import { levelsApi } from "../../api/levels/service";
+import { LevelChips, LevelToggles } from "../levels/LevelToggles";
+import { useLevels } from "../levels/useLevels";
 
 
 const latestCompletedAttempt = (attempts: StandardsAttempt[]) => attempts
@@ -28,6 +32,31 @@ export const ExerciseCatalog = () => {
   const [error, setError] = useState("");
   const [pendingDelete, setPendingDelete] = useState<Exercise | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const { user } = useAuth();
+  const [levels] = useLevels(user?.profileType === "TRAINER");
+
+  const levelRequests = useRef(new Map<string, number>());
+  /** Упражнение, у которого сейчас открыт выбор уровней. */
+  const [levelsOpenId, setLevelsOpenId] = useState<string | null>(null);
+
+  /**
+   * Отметки сохраняем сразу; при ошибке возвращаем как было. Ответ применяем, только если он
+   * на последний запрос по этому упражнению, — иначе запоздавший ответ затрёт новые отметки.
+   */
+  const setExerciseLevels = async (exercise: Exercise, levelIds: string[]) => {
+    const replace = (ids: string[]) => setExercises((current) => current.map((entry) => (entry.id === exercise.id ? { ...entry, levelIds: ids } : entry)));
+    const request = (levelRequests.current.get(exercise.id) ?? 0) + 1;
+    levelRequests.current.set(exercise.id, request);
+    const isLatest = () => levelRequests.current.get(exercise.id) === request;
+    replace(levelIds);
+    try {
+      const saved = await levelsApi.setExerciseLevels(exercise.id, levelIds);
+      if (isLatest()) replace(saved);
+    } catch (saveError) {
+      if (isLatest()) replace(exercise.levelIds ?? []);
+      setError(errorMessage(saveError, dict.levels.markFailed));
+    }
+  };
 
   useEffect(() => {
     exercisesApi.list("ALL")
@@ -40,7 +69,15 @@ export const ExerciseCatalog = () => {
   }, [t]);
 
   const activeGroup = findExerciseGroup(searchParams.get("group"));
-  const selectGroup = (groupId: string) => setSearchParams({ group: groupId }, { replace: true });
+  /** Фильтр по уровню тренера: id уровня или "" — все. Уровень, которого больше нет, не фильтрует. */
+  const levelParam = searchParams.get("level") ?? "";
+  const activeLevel = levels.some(({ id }) => id === levelParam) ? levelParam : "";
+  const updateParams = (change: Record<string, string>) => {
+    const next = { group: activeGroup.id, ...(activeLevel ? { level: activeLevel } : {}), ...change };
+    setSearchParams(Object.fromEntries(Object.entries(next).filter(([, value]) => value)), { replace: true });
+  };
+  const selectGroup = (groupId: string) => updateParams({ group: groupId });
+  const byLevel = activeLevel ? exercises.filter((exercise) => (exercise.levelIds ?? []).includes(activeLevel)) : exercises;
 
   const deleteExercise = async () => {
     if (!pendingDelete) return;
@@ -56,7 +93,7 @@ export const ExerciseCatalog = () => {
     }
   };
   const ActiveIcon = activeGroup.icon;
-  const filteredExercises = exercises.filter((exercise) => exercise.category === activeGroup.id).filter((exercise) =>
+  const filteredExercises = byLevel.filter((exercise) => exercise.category === activeGroup.id).filter((exercise) =>
     `${exercise.name} ${exercise.description ?? ""}`.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)),
   );
 
@@ -96,7 +133,7 @@ export const ExerciseCatalog = () => {
           >
             <Icon size={17} aria-hidden="true" />
             <span>{title}</span>
-            <small>{exercises.filter((exercise) => exercise.category === id).length}</small>
+            <small>{byLevel.filter((exercise) => exercise.category === id).length}</small>
           </button>
         ))}
       </nav>
@@ -112,6 +149,12 @@ export const ExerciseCatalog = () => {
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search} />
           <span>{filteredExercises.length}</span>
         </label>
+        {levels.length > 0 && (
+          <select className="wk-select exercise-level-filter" aria-label={dict.levels.filter} value={activeLevel} onChange={(event) => updateParams({ level: event.target.value })}>
+            <option value="">{dict.levels.allLevels}</option>
+            {levels.map((level) => <option key={level.id} value={level.id}>{level.name}</option>)}
+          </select>
+        )}
         <button type="button" className="exercise-add-button" onClick={() => navigate(`/exercises/add?group=${activeGroup.id}`)}>
           <Plus size={16} aria-hidden="true" /> {t.add}
         </button>
@@ -131,14 +174,22 @@ export const ExerciseCatalog = () => {
                   <span className="exercise-item-number">{String(index + 1).padStart(2, "0")}</span>
                   <h3>{exercise.name}</h3>
                   {own && <span className="exercise-own-badge">{t.mine}</span>}
-                  {own && (
+                  {(own || levels.length > 0) && (
                     <div className="exercise-card-actions">
+                      {levels.length > 0 && (
+                        <button type="button" className={`timer-icon-button${levelsOpenId === exercise.id ? " timer-icon-primary" : ""}`} aria-label={dict.levels.editNamed(exercise.name)} aria-expanded={levelsOpenId === exercise.id}
+                          onClick={() => setLevelsOpenId((current) => (current === exercise.id ? null : exercise.id))}>
+                          <Tag size={15} />
+                        </button>
+                      )}
+                      {own && (<>
                       <button type="button" className="timer-icon-button" aria-label={t.editNamed(exercise.name)} onClick={() => navigate(`/exercises/edit/${exercise.id}`)}>
                         <Pencil size={15} />
                       </button>
                       <button type="button" className="timer-icon-button" aria-label={t.deleteNamed(exercise.name)} onClick={() => setPendingDelete(exercise)}>
                         <Trash2 size={15} />
                       </button>
+                      </>)}
                     </div>
                   )}
                 </div>
@@ -164,12 +215,20 @@ export const ExerciseCatalog = () => {
                   {load && <span className="exercise-detail-chip exercise-load-chip">{load}</span>}
                   {exercise.footSupport && <span className="exercise-detail-chip">{exercise.footSupport}</span>}
                 </div>
+                {levelsOpenId === exercise.id ? (
+                  <div className="level-editor">
+                    <LevelToggles levels={levels} selected={exercise.levelIds ?? []} onChange={(levelIds) => void setExerciseLevels(exercise, levelIds)} />
+                    <button type="button" className="level-done" onClick={() => setLevelsOpenId(null)}><Check size={11} aria-hidden="true" /> {dict.levels.done}</button>
+                  </div>
+                ) : (
+                  <LevelChips levels={levels} selected={exercise.levelIds ?? []} />
+                )}
               </li>
             );
           })}
         </ul>
       ) : (
-        <div className="exercise-empty">{t.emptyBlock}</div>
+        <div className="exercise-empty">{activeLevel ? dict.levels.emptyInCatalog : t.emptyBlock}</div>
       )}
 
       {pendingDelete && (

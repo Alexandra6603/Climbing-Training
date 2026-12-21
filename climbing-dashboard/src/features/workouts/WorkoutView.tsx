@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Pencil, Play, Trash2 } from "lucide-react";
+import { ArrowLeft, Copy, Pencil, Play, Trash2 } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { errorMessage } from "../../api/api";
 import { workoutsApi } from "../../api/workouts/service";
 import type { Workout, WorkoutNote } from "../../api/workouts/types";
 import { ItemNotes } from "./ItemNotes";
+import { WorkoutCopy } from "./WorkoutCopy";
 import { useAuth } from "../auth/useAuth";
 import { exerciseParams, exercisesLabel, formatRepsTarget, formatTimer, formatWorkoutDate, itemTimer, workoutAudience } from "./workoutFormat";
 import { useT } from "../../i18n/useI18n";
@@ -17,6 +18,8 @@ export const WorkoutView = () => {
   const tc = useT().common;
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [error, setError] = useState("");
+  const [copying, setCopying] = useState(false);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     workoutsApi.get(id)
@@ -55,6 +58,7 @@ export const WorkoutView = () => {
         </div>
         {workout.canEdit && (
           <div className="wk-actions">
+            <button type="button" className="timer-icon-button wk-icon-text-button" onClick={() => { setCopying(true); setNotice(""); }}><Copy size={14} /> {t.copy}</button>
             <button type="button" className="timer-icon-button" aria-label={tc.edit} onClick={() => navigate(`/workouts/${workout.id}/edit`)}><Pencil size={15} /></button>
             <button type="button" className="timer-icon-button" aria-label={tc.delete} onClick={() => void remove()}><Trash2 size={15} /></button>
           </div>
@@ -62,6 +66,10 @@ export const WorkoutView = () => {
       </header>
 
       {error && <p className="timer-form-error" role="alert">{error}</p>}
+      {notice && <p className="wk-notice" role="status">{notice}</p>}
+      {copying && (
+        <WorkoutCopy workout={workout} onClose={() => setCopying(false)} onCopied={(count) => { setCopying(false); setNotice(t.copied(count)); }} />
+      )}
       {workout.note && <div className="wk-panel"><p className="wk-panel-title">{t.note}</p><p className="wk-note">{workout.note}</p></div>}
 
       {workout.exercises.length ? (

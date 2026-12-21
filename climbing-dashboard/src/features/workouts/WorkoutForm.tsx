@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, Plus, Search, X } from "lucide-react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { errorMessage } from "../../api/api";
 import { exercisesApi, type Exercise } from "../../api/exercises/service";
-import { groupsApi, personName, type CoachedGroup } from "../../api/groups/service";
+import { groupsApi, type CoachedGroup } from "../../api/groups/service";
 import { workoutsApi } from "../../api/workouts/service";
-import type { RepsTarget, TimerParams, WorkoutItem, WorkoutTarget } from "../../api/workouts/types";
+import type { RepsTarget, TimerParams, WorkoutItem } from "../../api/workouts/types";
 import { useAuth } from "../auth/useAuth";
 import { exerciseGroups } from "../exercises/exerciseGroups";
-import { dateOnly, exerciseParams, repsTargetFields, timerFields, workoutAudience } from "./workoutFormat";
+import { dateOnly, exerciseParams, parseTarget, repsTargetFields, timerFields, workoutAudience } from "./workoutFormat";
 import { useI18n } from "../../i18n/useI18n";
+import { TargetOptions } from "./TargetOptions";
+import { useLevels } from "../levels/useLevels";
 
 type TimerDraft = Record<keyof TimerParams, string>;
 type TargetDraft = Record<keyof RepsTarget, string>;
@@ -56,14 +58,6 @@ const parseTimerDraft = (timer: TimerDraft): TimerParams | null => {
   return entries.every(([, value]) => value !== null) ? Object.fromEntries(entries) as TimerParams : null;
 };
 
-/** Значение <select>: SELF, GROUP:<id> или USER:<id>. */
-const parseTarget = (value: string): WorkoutTarget => {
-  const [type, id] = value.split(":");
-  if (type === "GROUP") return { type: "GROUP", groupId: id };
-  if (type === "USER") return { type: "USER", userId: id };
-  return { type: "SELF" };
-};
-
 let itemCounter = 0;
 const newItem = (exercise: Exercise, saved?: WorkoutItem): Item => ({
   key: `item-${itemCounter++}`,
@@ -104,6 +98,9 @@ export const WorkoutForm = () => {
   const [error, setError] = useState("");
   const [invalidKeys, setInvalidKeys] = useState<Set<string>>(new Set());
   const [addedKey, setAddedKey] = useState<string | null>(null);
+  const [levels] = useLevels(isTrainer);
+  /** "" — все уровни; null — пока не выбрано вручную, берём уровень группы-адресата. */
+  const [levelFilter, setLevelFilter] = useState<string | null>(null);
 
   // Добавили упражнение из каталога — прокручиваем к нему, чтобы сразу заполнить задание.
   useEffect(() => {
@@ -140,12 +137,13 @@ export const WorkoutForm = () => {
       .finally(() => setLoading(false));
   }, [id, editing, isTrainer, user?.id, t]);
 
-  const students = useMemo(() => {
-    const byId = new Map(groups.flatMap(({ members }) => members).map((member) => [member.id, member]));
-    return [...byId.values()].sort((a, b) => personName(a).localeCompare(personName(b), locale));
-  }, [groups, locale]);
+  const targetGroupLevel = target.startsWith("GROUP:")
+    ? groups.find(({ id: groupId }) => `GROUP:${groupId}` === target)?.levelId ?? ""
+    : "";
+  const activeLevel = levels.some(({ id: levelId }) => levelId === (levelFilter ?? targetGroupLevel)) ? (levelFilter ?? targetGroupLevel) : "";
 
   const matches = catalog
+    .filter((exercise) => !activeLevel || (exercise.levelIds ?? []).includes(activeLevel))
     .filter((exercise) => (query.trim() ? true : exercise.category === category))
     .filter((exercise) => exercise.name.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)));
 
@@ -210,17 +208,7 @@ export const WorkoutForm = () => {
           <label className="timer-field">
             <span>{t.forWhom}</span>
             <select className="wk-select" value={target} onChange={(event) => setTarget(event.target.value)}>
-              <option value="SELF">{t.forSelf}</option>
-              {groups.length > 0 && (
-                <optgroup label={t.wholeGroup}>
-                  {groups.map((group) => <option key={group.id} value={`GROUP:${group.id}`}>{group.name}</option>)}
-                </optgroup>
-              )}
-              {students.length > 0 && (
-                <optgroup label={t.individually}>
-                  {students.map((student) => <option key={student.id} value={`USER:${student.id}`}>{personName(student)}</option>)}
-                </optgroup>
-              )}
+              <TargetOptions groups={groups} />
             </select>
           </label>
         )}
@@ -312,11 +300,19 @@ export const WorkoutForm = () => {
               </button>
             ))}
           </div>
-          <label className="exercise-search wk-picker-search">
-            <Search size={17} aria-hidden="true" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.searchAll} />
-            <span>{matches.length}</span>
-          </label>
+          <div className="wk-picker-filters">
+            <label className="exercise-search wk-picker-search">
+              <Search size={17} aria-hidden="true" />
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.searchAll} />
+              <span>{matches.length}</span>
+            </label>
+            {levels.length > 0 && (
+              <select className="wk-select" aria-label={dict.levels.filter} value={activeLevel} onChange={(event) => setLevelFilter(event.target.value)}>
+                <option value="">{dict.levels.allLevels}</option>
+                {levels.map((level) => <option key={level.id} value={level.id}>{level.name}</option>)}
+              </select>
+            )}
+          </div>
           <ul className="wk-picker">
             {matches.map((exercise) => (
               <li key={exercise.id}>
@@ -327,7 +323,7 @@ export const WorkoutForm = () => {
                 </button>
               </li>
             ))}
-            {!matches.length && <li className="wk-panel-hint">{t.nothingFound}</li>}
+            {!matches.length && <li className="wk-panel-hint">{activeLevel ? dict.levels.emptyForLevel : t.nothingFound}</li>}
           </ul>
         </fieldset>
 

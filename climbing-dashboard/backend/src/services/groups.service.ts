@@ -1,4 +1,5 @@
 import { groupsRepository } from '../repositories/groups.repository.js';
+import { requireOwnLevels } from './levels.service.js';
 import { badRequest, forbidden, notFound } from '../http/errors.js';
 
 const groupNotFound = () => notFound('Группа не найдена.');
@@ -49,6 +50,13 @@ export const groupsService = {
   async rename(trainerId: string, groupId: string, name: string) {
     await requireCoachedGroup(trainerId, groupId);
     return groupsRepository.rename(groupId, name);
+  },
+
+  /** Уровень группы — из справочника её тренера; null — без уровня. */
+  async setLevel(trainerId: string, groupId: string, levelId: string | null) {
+    await requireCoachedGroup(trainerId, groupId);
+    if (levelId) await requireOwnLevels(trainerId, [levelId]);
+    return groupsRepository.setLevel(groupId, levelId);
   },
 
   async regenerateInvite(trainerId: string, groupId: string) {

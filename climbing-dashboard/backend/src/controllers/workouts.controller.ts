@@ -115,6 +115,29 @@ export const createWorkout = async (req: Request, res: Response) =>
 export const updateWorkout = async (req: Request, res: Response) =>
   res.json(await workoutsService.update(actor(req), workoutId(req), parseFields(req.body)));
 
+const MAX_COPIES = 30;
+
+/** copies: [{ date: 'ГГГГ-ММ-ДД' | null, target: { type, groupId | userId } }] */
+const parseCopies = (value: unknown) => {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_COPIES) {
+    throw badRequest(`Укажите от 1 до ${MAX_COPIES} копий.`);
+  }
+  return value.map((item) => {
+    const entry = (item ?? {}) as Record<string, unknown>;
+    return { date: parseDate(entry.date), target: parseTarget(entry.target) };
+  });
+};
+
+/** Новое название копий — необязательно; пустое — оставить как у исходной тренировки. */
+const parseCopyName = (value: unknown) => {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string' || value.trim().length > 100) throw badRequest('Название тренировки — до 100 символов.');
+  return value.trim() || null;
+};
+
+export const copyWorkout = async (req: Request, res: Response) =>
+  res.status(201).json(await workoutsService.copy(actor(req), workoutId(req), parseCopies(req.body?.copies), parseCopyName(req.body?.name)));
+
 export const deleteWorkout = async (req: Request, res: Response) => {
   await workoutsService.delete(req.authUser!.id, workoutId(req));
   return res.status(204).send();

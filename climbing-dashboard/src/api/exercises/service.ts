@@ -24,6 +24,8 @@ export type Exercise = {
   loadStandardRight: string | null;
   edgeSizeMm: string | null;
   footSupport: string | null;
+  /** Уровни тренера, для которых отмечено упражнение; у не-тренеров пусто. Нет в упражнениях внутри тренировки. */
+  levelIds?: string[];
 };
 
 export type ExerciseInput = Pick<

@@ -10,6 +10,7 @@ vi.mock('../repositories/workouts.repository.js', () => ({
     findMeta: vi.fn(),
     findUsableExercises: vi.fn(),
     create: vi.fn(),
+    createCopies: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
     addNote: vi.fn(),
@@ -254,5 +255,90 @@ describe('заметки', () => {
     expect(await status(workoutsService.deleteNote(climber.id, 'workout-2', 'item-1', 'note-1'))).toBe(404);
     expect(await status(workoutsService.deleteNote(climber.id, 'workout-1', 'item-2', 'note-1'))).toBe(404);
     expect(workouts.deleteNote).not.toHaveBeenCalled();
+  });
+});
+
+describe('копирование тренировки', () => {
+  const source = {
+    id: 'workout-1',
+    name: 'Сила пальцев',
+    note: 'Разминка 15 минут',
+    createdById: trainer.id,
+    exercises: [
+      { id: 'item-1', exerciseId: exercises.pullups.id, note: '+5 кг', ...Object.fromEntries(Object.keys(timer).map((key) => [key, null])),
+        targetSets: 3, targetReps: 5, targetWeightKg: 10, exercise: exercises.pullups, notes: [{ id: 'note-1' }] },
+      { id: 'item-2', exerciseId: exercises.hangs.id, note: null, ...timer,
+        targetSets: null, targetReps: null, targetWeightKg: null, exercise: exercises.hangs, notes: [] },
+    ],
+    _count: { exercises: 2 },
+  };
+  const day = (value: string) => new Date(`${value}T00:00:00.000Z`);
+
+  beforeEach(() => {
+    workouts.findMeta.mockResolvedValue({ id: 'workout-1', createdById: trainer.id, exercises: [] } as never);
+    workouts.findVisible.mockResolvedValue(source as never);
+    workouts.createCopies.mockResolvedValue([{ id: 'copy-1' }, { id: 'copy-2' }] as never);
+    groups.findWithMembers.mockResolvedValue({ id: 'group-2', trainerId: trainer.id } as never);
+  });
+
+  it('копирует содержимое на несколько дат и групп одной транзакцией, без заметок', async () => {
+    const result = await workoutsService.copy(trainer, 'workout-1', [
+      { date: day('2026-12-24'), target: { type: 'GROUP', groupId: 'group-2' } },
+      { date: day('2026-12-26'), target: { type: 'SELF' } },
+    ]);
+    expect(result).toEqual({ ids: ['copy-1', 'copy-2'] });
+    expect(workouts.createCopies).toHaveBeenCalledWith(
+      trainer.id,
+      [{ target: { groupId: 'group-2' }, date: day('2026-12-24') }, { target: { userId: trainer.id }, date: day('2026-12-26') }],
+      {
+        name: 'Сила пальцев',
+        date: null,
+        note: 'Разминка 15 минут',
+        exercises: [
+          { exerciseId: exercises.pullups.id, note: '+5 кг', timer: null, target: { sets: 3, reps: 5, weightKg: 10 } },
+          { exerciseId: exercises.hangs.id, note: null, timer, target: null },
+        ],
+      },
+    );
+  });
+
+  it('копиям можно дать новое название', async () => {
+    await workoutsService.copy(trainer, 'workout-1', [{ date: null, target: { type: 'SELF' } }], 'Сила пальцев 6а–6б');
+    expect(workouts.createCopies).toHaveBeenCalledWith(trainer.id, expect.anything(), expect.objectContaining({ name: 'Сила пальцев 6а–6б' }));
+  });
+
+  it('несуществующую тренировку скопировать нельзя — 404', async () => {
+    workouts.findMeta.mockResolvedValue(null as never);
+    expect(await status(workoutsService.copy(trainer, 'workout-1', [{ date: null, target: { type: 'SELF' } }]))).toBe(404);
+  });
+
+  it('если хоть одна цель недоступна — не создаётся ни одной копии', async () => {
+    groups.findWithMembers.mockResolvedValue({ id: 'group-x', trainerId: 'other-trainer' } as never);
+    expect(await status(workoutsService.copy(trainer, 'workout-1', [
+      { date: null, target: { type: 'SELF' } },
+      { date: null, target: { type: 'GROUP', groupId: 'group-x' } },
+    ]))).toBe(403);
+    expect(workouts.createCopies).not.toHaveBeenCalled();
+  });
+
+  it('скопировать может только автор: ученику 403, постороннему 404', async () => {
+    const copy = () => status(workoutsService.copy(climber, 'workout-1', [{ date: null, target: { type: 'SELF' } }]));
+    expect(await copy()).toBe(403);
+    workouts.findVisible.mockResolvedValue(null as never);
+    expect(await copy()).toBe(404);
+    expect(workouts.createCopies).not.toHaveBeenCalled();
+  });
+
+  it('упражнение, переведённое на таймер после сохранения, копируется без таймера, а не ломает копирование', async () => {
+    workouts.findVisible.mockResolvedValue({ ...source, exercises: [{ ...source.exercises[1], workSeconds: null }] } as never);
+    expect(await status(workoutsService.copy(trainer, 'workout-1', [{ date: null, target: { type: 'SELF' } }]))).toBe('ok');
+    expect(workouts.createCopies).toHaveBeenCalledWith(trainer.id, expect.anything(), expect.objectContaining({
+      exercises: [{ exerciseId: exercises.hangs.id, note: null, timer: null, target: null }],
+    }));
+  });
+
+  it('упражнение, ставшее недоступным автору, — 400', async () => {
+    workouts.findUsableExercises.mockResolvedValue([exercises.pullups] as never);
+    expect(await status(workoutsService.copy(trainer, 'workout-1', [{ date: null, target: { type: 'SELF' } }]))).toBe(400);
   });
 });

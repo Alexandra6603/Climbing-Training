@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { requireAuth, requireRole } from '../auth/auth.middleware.js';
 import {
   createGroup, deleteGroup, getGroup, joinByInvite, listGroups, previewInvite,
-  regenerateInvite, removeMember, renameGroup,
+  regenerateInvite, removeMember, renameGroup, setGroupLevel,
 } from '../controllers/groups.controller.js';
 
 export const groupsRouter = Router();
@@ -12,6 +12,7 @@ groupsRouter.get('/', listGroups);
 groupsRouter.get('/:groupId', getGroup);
 groupsRouter.post('/', requireRole('TRAINER'), createGroup);
 groupsRouter.put('/:groupId', requireRole('TRAINER'), renameGroup);
+groupsRouter.put('/:groupId/level', requireRole('TRAINER'), setGroupLevel);
 groupsRouter.post('/:groupId/invite', requireRole('TRAINER'), regenerateInvite);
 groupsRouter.delete('/:groupId', requireRole('TRAINER'), deleteGroup);
 // Тренер убирает участника, скалолаз выходит сам — права проверяет сервис.

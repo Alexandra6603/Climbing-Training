@@ -16,10 +16,19 @@ export type ExerciseInput = {
 
 const visibleTo = (userId: string) => ({ OR: [{ userId: null }, { userId }] });
 
+/** Отметки уровней — только уровни самого пользователя (у тренера), у остальных список пуст. */
+const levelsOf = (userId: string) => ({
+  levels: { where: { level: { trainerId: userId } }, select: { levelId: true } },
+});
+
+type WithLevels<T> = T & { levels: { levelId: string }[] };
+const flattenLevels = <T>({ levels, ...exercise }: WithLevels<T>) => ({ ...exercise, levelIds: levels.map(({ levelId }) => levelId) });
+
 export const exercisesRepository = {
-  list(userId: string, category?: string) {
-    return prisma.exercise.findMany({
+  async list(userId: string, category?: string) {
+    const exercises = await prisma.exercise.findMany({
       where: { ...visibleTo(userId), ...(category ? { category } : {}) },
+      include: levelsOf(userId),
       orderBy: [
         { category: 'asc' },
         { userId: { sort: 'asc', nulls: 'first' } },
@@ -27,10 +36,17 @@ export const exercisesRepository = {
         { createdAt: 'asc' },
       ],
     });
+    return exercises.map(flattenLevels);
   },
 
-  findOwn(userId: string, exerciseId: string) {
-    return prisma.exercise.findFirst({ where: { id: exerciseId, userId } });
+  async findOwn(userId: string, exerciseId: string) {
+    const exercise = await prisma.exercise.findFirst({ where: { id: exerciseId, userId }, include: levelsOf(userId) });
+    return exercise && flattenLevels(exercise);
+  },
+
+  /** Упражнение из общего каталога или личное этого пользователя. */
+  findVisible(userId: string, exerciseId: string) {
+    return prisma.exercise.findFirst({ where: { id: exerciseId, ...visibleTo(userId) }, select: { id: true } });
   },
 
   create(userId: string, data: ExerciseInput) {

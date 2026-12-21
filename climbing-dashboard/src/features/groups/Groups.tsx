@@ -5,6 +5,8 @@ import { errorMessage } from "../../api/api";
 import { groupsApi, personName, type CoachedGroup, type JoinedGroup } from "../../api/groups/service";
 import { useAuth } from "../auth/useAuth";
 import { useT } from "../../i18n/useI18n";
+import { LevelsPanel } from "../levels/LevelsPanel";
+import { useLevels } from "../levels/useLevels";
 
 
 export const Groups = () => {
@@ -15,8 +17,10 @@ export const Groups = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const t = useT().groups;
+  const dict = useT();
+  const t = dict.groups;
   const membersLabel = t.membersCount;
+  const [levels, setLevels] = useLevels(isTrainer);
 
   const load = useCallback(() => groupsApi.list()
     .then(({ coached: own, joined: memberOf }) => { setCoached(own); setJoined(memberOf); })
@@ -82,6 +86,13 @@ export const Groups = () => {
                 <button type="button" className="timer-primary" onClick={() => navigate("/groups/new")}>{t.createFirst}</button>
               </div>
             )
+          )}
+
+          {isTrainer && (
+            <>
+              <h2 className="wk-section-title">{dict.levels.title}</h2>
+              <LevelsPanel levels={levels} onChange={setLevels} />
+            </>
           )}
 
           {(!isTrainer || joined.length > 0) && (

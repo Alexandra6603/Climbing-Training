@@ -21,6 +21,11 @@ export const workoutsApi = {
     const { data } = await api.put<Workout>(workoutPath(workoutId), workout);
     return localizeWorkout(data);
   },
+  /** Копии той же тренировки на другие даты и/или другим адресатам; создаются все или ни одной. */
+  async copy(workoutId: string, copies: { date: string | null; target: WorkoutTarget }[], name?: string): Promise<{ ids: string[] }> {
+    const { data } = await api.post<{ ids: string[] }>(`${workoutPath(workoutId)}/copy`, { copies, name });
+    return data;
+  },
   async delete(workoutId: string) {
     await api.delete(workoutPath(workoutId));
   },

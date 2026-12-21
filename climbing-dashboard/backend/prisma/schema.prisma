@@ -62,6 +62,7 @@ model Exercise {
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
   workoutItems       WorkoutExercise[]
+  levels             ExerciseLevel[]
 
   @@index([category, sortOrder])
   @@index([userId])
@@ -92,6 +93,7 @@ model User {
   workouts          Workout[]             @relation("WorkoutAssignee")
   createdWorkouts   Workout[]             @relation("WorkoutCreator")
   analyticsEvents   AnalyticsEvent[]
+  levels            Level[]
 }
 
 /// Способ входа пользователя. У одного User может быть несколько: Telegram, почта с паролем, позже Google/Apple.
@@ -133,9 +135,12 @@ model Group {
   name       String
   trainerId  String
   inviteCode String        @unique
+  /// Уровень группы из справочника её тренера — по нему конструктор тренировки фильтрует упражнения.
+  levelId    String?
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
   trainer    User          @relation("GroupTrainer", fields: [trainerId], references: [id], onDelete: Cascade)
+  level      Level?        @relation(fields: [levelId], references: [id], onDelete: SetNull)
   members    GroupMember[]
   workouts   Workout[]
 
@@ -151,6 +156,31 @@ model GroupMember {
 
   @@id([groupId, userId])
   @@index([userId])
+}
+
+/// Уровень сложности (например «6а–6б»). Справочник у каждого тренера свой.
+model Level {
+  id        String          @id @default(cuid())
+  trainerId String
+  name      String
+  createdAt DateTime        @default(now())
+  trainer   User            @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+  exercises ExerciseLevel[]
+  groups    Group[]
+
+  @@unique([trainerId, name])
+}
+
+/// Для каких уровней тренера подходит упражнение. Отметить можно и упражнение из общего каталога —
+/// отметки принадлежат тренеру (через уровень), сам каталог не меняется.
+model ExerciseLevel {
+  exerciseId String
+  levelId    String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  level      Level    @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@id([exerciseId, levelId])
+  @@index([levelId])
 }
 
 /// Тренировка назначена ровно одному адресату: userId (личная или индивидуальная от тренера)

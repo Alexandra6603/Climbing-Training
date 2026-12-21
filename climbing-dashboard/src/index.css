@@ -226,6 +226,9 @@ button, a { font: inherit; }
 .exercise-block-tab:focus-visible, .exercise-search:focus-within { outline: 2px solid #c6f36a66; outline-offset: 2px; }
 .exercise-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .exercise-toolbar .exercise-search { flex: 1; }
+.exercise-toolbar select.exercise-level-filter { flex: 0 1 200px; width: auto; min-height: 42px; }
+/* Фильтр уровня — сразу за поиском, кнопка «Добавить» остаётся справа. */
+.exercise-toolbar select.exercise-level-filter + .exercise-add-button { margin-left: auto; }
 .exercise-add-button { display: inline-flex; min-height: 42px; flex: 0 0 auto; align-items: center; gap: 7px; padding: 0 14px; border: 0; border-radius: 3px; color: var(--on-acid); background: var(--acid); font-size: 11px; font-weight: 700; cursor: pointer; transition: background .18s, transform .18s; }
 .exercise-add-button:hover { transform: translateY(-1px); background: var(--acid-hover); }
 .exercise-add-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
@@ -416,6 +419,8 @@ button, a { font: inherit; }
 .timer-list-actions { display: flex; flex: 0 0 auto; gap: 6px; }
 .timer-icon-button { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line-stronger); border-radius: 3px; color: var(--muted); background: var(--surface-3); cursor: pointer; transition: color .18s, border-color .18s, background .18s; }
 .timer-icon-button:hover { border-color: var(--faint); color: var(--text); background: var(--surface-hover); }
+/* Кнопка с иконкой и подписью рядом с иконочными: та же высота и стиль, ширина по тексту. */
+.timer-icon-button.wk-icon-text-button { display: inline-flex; width: auto; align-items: center; gap: 6px; padding: 0 11px; font-size: 12px; font-weight: 600; }
 .timer-icon-button.timer-icon-primary { border-color: var(--acid-line); color: var(--acid-text); background: var(--acid-bg-strong); }
 .timer-icon-button.timer-icon-primary:hover { border-color: var(--acid); background: var(--acid-bg-strong); }
 .timer-icon-button.timer-icon-danger:hover { border-color: var(--danger-line); color: var(--danger-text); background: var(--danger-bg); }
@@ -568,7 +573,9 @@ button, a { font: inherit; }
   .exercise-block-tab small { width: 18px; height: 18px; font-size: 8px; }
   .exercise-list { grid-template-columns: 1fr; gap: 6px; }
   .exercise-toolbar { flex-direction: column; align-items: stretch; }
-  .exercise-toolbar .exercise-search { max-width: none; }
+  .exercise-toolbar .exercise-search { flex: none; max-width: none; }
+  .exercise-toolbar select.exercise-level-filter { flex: none; width: 100%; }
+  .exercise-toolbar select.exercise-level-filter + .exercise-add-button { margin-left: 0; }
   .exercise-add-button { justify-content: center; }
   .exercise-form-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .exercise-form-formats { grid-template-columns: 1fr; }
@@ -600,6 +607,12 @@ button, a { font: inherit; }
 .wk-panel-hint { margin: 0; color: var(--muted-2); font-size: 12px; line-height: 1.5; }
 .wk-panel-hint strong { color: var(--text); }
 .wk-note { margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.5; white-space: pre-wrap; }
+.wk-copy-rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wk-copy-row { display: flex; align-items: center; gap: 8px; }
+.wk-copy-row input[type="date"] { flex: 0 0 170px; }
+.wk-copy-actions { flex-wrap: wrap; justify-content: flex-start; }
+.wk-copy-spacer { flex: 1; }
+@media (max-width: 560px) { .wk-copy-row { flex-wrap: wrap; } .wk-copy-row input[type="date"] { flex: 1 1 100%; } }
 .wk-notice { margin: 0; color: var(--acid-text); font-size: 11px; }
 .wk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .wk-danger { display: inline-flex; align-items: center; gap: 7px; margin-top: 32px; padding: 0; border: 0; color: var(--danger-text); background: none; font-size: 12px; cursor: pointer; }
@@ -609,6 +622,8 @@ button, a { font: inherit; }
 .wk-join-icon { width: 48px; height: 48px; }
 .wk-join-title { margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -1.5px; }
 .wk-select { width: 100%; }
+/* Своя стрелка вместо системной: системная прижата к краю. Цвет из темы, поэтому градиенты, а не картинка. */
+.app-shell select.wk-select { padding-right: 36px; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 19px) 50%, calc(100% - 14px) 50%; background-size: 5px 5px; background-repeat: no-repeat; cursor: pointer; }
 .wk-items { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .wk-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid var(--line); background: var(--surface-2); }
 .wk-item-body { display: grid; min-width: 0; flex: 1; gap: 4px; }
@@ -762,3 +777,29 @@ button, a { font: inherit; }
 .settings-language { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .theme-toggle { flex-wrap: wrap; }
 .theme-toggle button { display: inline-flex; min-width: 0; align-items: center; justify-content: center; gap: 6px; }
+
+/* Уровни сложности */
+.level-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+.level-toggle { min-height: 28px; padding: 0 10px; border: 1px solid var(--line-stronger); border-radius: 3px; color: var(--muted); background: var(--surface-0); font-size: 11px; font-weight: 600; cursor: pointer; transition: .18s ease; }
+.level-toggle:hover { border-color: var(--faint); color: var(--text); }
+.level-toggle.is-active { border-color: var(--acid-line-strong); color: var(--acid-text); background: var(--acid-bg); }
+.level-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.level-toggle:disabled { cursor: default; opacity: .6; }
+.exercise-card .level-toggles, .exercise-card .level-editor { margin: 10px 0 0 26px; }
+@media (max-width: 500px) { .exercise-card .level-toggles, .exercise-card .level-editor { margin-left: 23px; } }
+.exercise-card .level-editor .level-toggles { margin: 0; }
+.level-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.level-chips { padding: 0; list-style: none; }
+/* «Готово» в выборе уровней: компактная, в акцентном цвете. */
+.level-done { display: inline-flex; min-height: 24px; align-items: center; gap: 4px; padding: 0 8px; border: 0; border-radius: 3px; color: var(--on-acid); background: var(--acid); font-size: 10px; font-weight: 700; cursor: pointer; transition: background .18s; }
+.level-done:hover { background: var(--acid-hover); }
+.level-done:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.level-chip { padding: 6px 8px; border: 1px solid var(--acid-line); color: var(--acid-text); background: var(--acid-bg); font-size: 9px; font-weight: 600; line-height: 1.35; }
+.level-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.level-row { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.level-name { flex: 1; min-width: 0; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.level-row .level-edit { flex: 1; margin: 0; }
+.level-add { margin: 0; }
+.wk-picker-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wk-picker-filters .wk-picker-search { flex: 1 1 240px; }
+.wk-picker-filters select.wk-select { flex: 0 1 200px; width: auto; }

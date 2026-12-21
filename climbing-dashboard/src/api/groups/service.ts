@@ -12,6 +12,8 @@ export type CoachedGroup = {
   id: string;
   name: string;
   inviteCode: string;
+  /** Уровень группы из справочника тренера. */
+  levelId: string | null;
   memberCount: number;
   members: Person[];
 };
@@ -24,7 +26,7 @@ export type JoinedGroup = {
 };
 
 export type GroupDetail =
-  | { role: "TRAINER"; id: string; name: string; inviteCode: string; trainer: Person; members: (Person & { joinedAt: string })[] }
+  | { role: "TRAINER"; id: string; name: string; inviteCode: string; levelId: string | null; trainer: Person; members: (Person & { joinedAt: string })[] }
   | { role: "MEMBER"; id: string; name: string; trainer: Person; memberCount: number };
 
 export type InvitePreview = {
@@ -58,6 +60,9 @@ export const groupsApi = {
   },
   async rename(groupId: string, name: string) {
     await api.put(groupPath(groupId), { name });
+  },
+  async setLevel(groupId: string, levelId: string | null) {
+    await api.put(`${groupPath(groupId)}/level`, { levelId });
   },
   async regenerateInvite(groupId: string): Promise<{ inviteCode: string }> {
     const { data } = await api.post(`${groupPath(groupId)}/invite`);

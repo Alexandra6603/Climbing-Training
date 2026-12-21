@@ -7,6 +7,7 @@ import { workoutsApi } from "../../api/workouts/service";
 import type { WorkoutSummary } from "../../api/workouts/types";
 import { WorkoutCards } from "../workouts/WorkoutCards";
 import { useI18n } from "../../i18n/useI18n";
+import { useLevels } from "../levels/useLevels";
 
 export const GroupDetail = () => {
   const { id = "" } = useParams<{ id: string }>();
@@ -18,6 +19,7 @@ export const GroupDetail = () => {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
+  const [levels] = useLevels(group?.role === "TRAINER");
 
   const load = useCallback(() => Promise.all([groupsApi.get(id), workoutsApi.list({ groupId: id })])
     .then(([detail, list]) => { setGroup(detail); setWorkouts(list); })
@@ -90,6 +92,23 @@ export const GroupDetail = () => {
               }, t.regenerateFailed)}><RefreshCw size={15} /> {t.newLink}</button>
             </div>
             {notice && <p className="wk-notice" role="status">{notice}</p>}
+          </div>
+
+          <div className="wk-panel">
+            <label className="timer-field">
+              <span>{dict.levels.groupLevel}</span>
+              <select className="wk-select" value={group.levelId ?? ""} disabled={!levels.length} onChange={(event) => {
+                const levelId = event.target.value || null;
+                void act(async () => {
+                  await groupsApi.setLevel(group.id, levelId);
+                  setGroup({ ...group, levelId });
+                }, dict.levels.saveFailed);
+              }}>
+                <option value="">{dict.levels.noLevel}</option>
+                {levels.map((level) => <option key={level.id} value={level.id}>{level.name}</option>)}
+              </select>
+            </label>
+            <p className="wk-panel-hint">{levels.length ? dict.levels.groupLevelHint : dict.levels.noLevelsYet}</p>
           </div>
 
           <h2 className="wk-section-title">{t.members}</h2>

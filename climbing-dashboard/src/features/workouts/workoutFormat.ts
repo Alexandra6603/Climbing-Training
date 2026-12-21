@@ -1,6 +1,6 @@
 import type { Exercise } from "../../api/exercises/service";
 import { personName } from "../../api/groups/service";
-import type { RepsTarget, TimerParams, WorkoutItem, WorkoutSummary } from "../../api/workouts/types";
+import type { RepsTarget, TimerParams, WorkoutItem, WorkoutSummary, WorkoutTarget } from "../../api/workouts/types";
 import { getT } from "../../i18n/dictionaries";
 import { getLocale } from "../../i18n/language";
 
@@ -80,4 +80,12 @@ export const formatRepsTarget = (item: Pick<WorkoutItem, "targetSets" | "targetR
     : null;
   const load = weight !== null ? t.minWeight(weight.toLocaleString(getLocale())) : null;
   return [scheme, load].filter(Boolean).join(" · ") || null;
+};
+
+/** Значение <select>: SELF, GROUP:<id> или USER:<id>. */
+export const parseTarget = (value: string): WorkoutTarget => {
+  const [type, id] = value.split(":");
+  if (type === "GROUP") return { type: "GROUP", groupId: id };
+  if (type === "USER") return { type: "USER", userId: id };
+  return { type: "SELF" };
 };

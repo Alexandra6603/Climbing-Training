@@ -125,6 +125,11 @@ export const workoutsRepository = {
     });
   },
 
+  /** Несколько тренировок с одинаковым содержимым одной транзакцией: либо все копии, либо ни одной. */
+  createCopies(createdById: string, copies: { target: WorkoutTarget; date: Date | null }[], fields: WorkoutFields) {
+    return prisma.$transaction(copies.map(({ target, date }) => this.create(createdById, target, { ...fields, date })));
+  },
+
   /** Обновляет упражнения на месте: оставшиеся сохраняют id и заметки, убранные удаляются вместе с заметками. */
   update(workoutId: string, { exercises, ...fields }: WorkoutFields) {
     const keptIds = exercises.flatMap(({ id }) => (id ? [id] : []));

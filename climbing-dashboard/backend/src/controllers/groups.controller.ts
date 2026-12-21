@@ -40,3 +40,9 @@ export const previewInvite = async (req: Request, res: Response) =>
 
 export const joinByInvite = async (req: Request, res: Response) =>
   res.json(await groupsService.join(req.authUser!.id, param(req, 'code')));
+
+export const setGroupLevel = async (req: Request, res: Response) => {
+  const levelId = req.body?.levelId ?? null;
+  if (levelId !== null && (typeof levelId !== 'string' || !levelId || levelId.length > 64)) throw badRequest('levelId — id уровня или null.');
+  return res.json(await groupsService.setLevel(req.authUser!.id, param(req, 'groupId'), levelId));
+};

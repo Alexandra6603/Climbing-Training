@@ -106,6 +106,16 @@ const exact: Record<string, string> = {
   'Упражнение не найдено в тренировке.': 'Exercise not found in this workout.',
   'Заметка не найдена.': 'Note not found.',
   'Удалять можно только свои заметки.': 'You can only delete your own notes.',
+  'Название тренировки — до 100 символов.': 'Workout name must be up to 100 characters.',
+
+  // Уровни сложности
+  'Уровень не найден.': 'Level not found.',
+  'Уровень с таким названием уже есть.': 'A level with this name already exists.',
+  'Некоторые уровни не найдены.': 'Some levels were not found.',
+  'Упражнение не найдено.': 'Exercise not found.',
+  'Название уровня — от 1 до 40 символов.': 'Level name must be 1 to 40 characters.',
+  'levelIds — список id уровней.': 'levelIds must be a list of level ids.',
+  'levelId — id уровня или null.': 'levelId must be a level id or null.',
 
   // Аналитика и админка
   'Неизвестный тип события.': 'Unknown event type.',
@@ -135,6 +145,8 @@ const patterns: [RegExp, (match: RegExpMatchArray) => string][] = [
   [/^Задайте все параметры таймера для «(.+)»\.$/, (m) => `Set all timer parameters for “${m[1]}”.`],
   [/^Можно завести не больше (\d+) своих нормативов\.$/, (m) => `You can create at most ${m[1]} of your own standards.`],
   [/^За раз можно внести не больше (\d+) сдач\.$/, (m) => `You can add at most ${m[1]} tests at once.`],
+  [/^Укажите от 1 до (\d+) копий\.$/, (m) => `Specify 1 to ${m[1]} copies.`],
+  [/^Можно завести не больше (\d+) уровней\.$/, (m) => `You can create at most ${m[1]} levels.`],
   [/^Период — одно из: (.+) дней\.$/, (m) => `Period must be one of: ${m[1]} days.`],
 ];
 

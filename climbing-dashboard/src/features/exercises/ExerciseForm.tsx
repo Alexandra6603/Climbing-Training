@@ -4,6 +4,10 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { exercisesApi, type ExerciseFormat, type ExerciseInput } from "../../api/exercises/service";
 import { exerciseGroups, findExerciseGroup } from "./exerciseGroups";
 import { useT } from "../../i18n/useI18n";
+import { useAuth } from "../auth/useAuth";
+import { levelsApi } from "../../api/levels/service";
+import { LevelToggles } from "../levels/LevelToggles";
+import { useLevels } from "../levels/useLevels";
 import type { Dict } from "../../i18n/ru";
 
 type NumberKey = "sets" | "reps" | "workSeconds" | "restSeconds" | "cycles" | "restBetweenSets";
@@ -36,6 +40,7 @@ export const ExerciseForm = () => {
   const navigate = useNavigate();
   const t = useT().exercises;
   const tc = useT().common;
+  const levelsT = useT().levels;
   const repsFields = repsFieldsFor(t);
   const timerFields = timerFieldsFor(t);
   const formats = formatsFor(t);
@@ -52,6 +57,10 @@ export const ExerciseForm = () => {
   const [notFound, setNotFound] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const { user } = useAuth();
+  const [levels] = useLevels(user?.profileType === "TRAINER");
+  const [levelIds, setLevelIds] = useState<string[]>([]);
+  const [savedLevelIds, setSavedLevelIds] = useState<string[]>([]);
 
   const backToList = (group = category) => navigate(`/exercises?group=${group}`);
 
@@ -64,6 +73,8 @@ export const ExerciseForm = () => {
         setDescription(exercise.description ?? "");
         setFormat(exercise.format);
         setWithWeight(exercise.withWeight);
+        setLevelIds(exercise.levelIds ?? []);
+        setSavedLevelIds(exercise.levelIds ?? []);
         setNumbers({
           sets: toDraft(exercise.sets),
           reps: toDraft(exercise.reps),
@@ -114,8 +125,9 @@ export const ExerciseForm = () => {
     try {
       setSaving(true);
       setError("");
-      if (id) await exercisesApi.update(id, input);
-      else await exercisesApi.create(input);
+      const saved = id ? await exercisesApi.update(id, input) : await exercisesApi.create(input);
+      const levelsChanged = [...levelIds].sort().join() !== [...savedLevelIds].sort().join();
+      if (levels.length && levelsChanged) await levelsApi.setExerciseLevels(saved.id, levelIds);
       backToList();
     } catch {
       setError(t.saveFailed);
@@ -174,6 +186,13 @@ export const ExerciseForm = () => {
             ))}
           </div>
         </fieldset>
+
+        {levels.length > 0 && (
+          <fieldset className="exercise-form-fieldset">
+            <legend>{levelsT.forLevels} <small>{t.optional}</small></legend>
+            <LevelToggles levels={levels} selected={levelIds} onChange={setLevelIds} />
+          </fieldset>
+        )}
 
         <label className="timer-field">
           <span>{t.description} <small>{t.optional}</small></span>
