@@ -316,6 +316,7 @@ export const ru = {
     BACK: { title: 'Спина', description: 'Подтягивания и тяги.' },
     CORE: { title: 'Пресс', description: 'Кор: висы на ногах, скручивания, планки.' },
     LOWER: { title: 'Низ', description: 'Ноги: приседания и прыжки.' },
+    SFP: { title: 'СФП', description: 'Комплексы на суставы и стабилизацию: плечи, локти, колени, голеностоп.' },
   },
 
   exercises: {

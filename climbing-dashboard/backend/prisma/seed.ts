@@ -129,6 +129,42 @@ const exercises = [
   { id: 'singleLegZigzag', format: 'REPS', withWeight: false, category: 'LOWER', name: 'Прыжки на одной ноге зигзагом', sortOrder: 10 },
   { id: 'jumpToBar', format: 'REPS', withWeight: false, category: 'LOWER', name: 'Запрыгивание с захватом перекладины', description: 'Двумя руками; усложнённый вариант — одной рукой.', sortOrder: 11 },
   { id: 'weightedJumpSquat', format: 'REPS', withWeight: true, category: 'LOWER', name: 'Выпрыгивания из приседа с весом', sortOrder: 12 },
+  // SFP
+  {
+    id: 'sfpShouldersDumbbells', format: 'REPS', withWeight: true, category: 'SFP', name: 'СФП: плечи с гантелями',
+    description: '1. Экстензия (подъём рук перед собой) 2×15\n2. Флексия (подъём рук за спиной) 2×15\n3. Внутреннее вращение 2×15\n4. Внешнее вращение 2×15',
+    sets: 2, reps: 15, sortOrder: 1,
+  },
+  {
+    id: 'sfpBosuStability', format: 'TIMER', withWeight: false, category: 'SFP', name: 'БОСУ: сет на стабилизацию',
+    description: '1. Перекат с носка на пятку\n2. Касания носком по кресту\n3. Касание рукой пола',
+    workSeconds: 40, restSeconds: 10, cycles: 4, sets: 3, restBetweenSets: 120, sortOrder: 2,
+  },
+  {
+    id: 'sfpWristElbow', format: 'REPS', withWeight: true, category: 'SFP', name: 'СФП: запястья и локти',
+    description: '1. Сгибание кисти 2×15\n2. Разгибание кисти 2×15\n3. Пронация + супинация 1×15–20',
+    sortOrder: 3,
+  },
+  {
+    id: 'sfpKneeAbduction', format: 'TIMER', withWeight: false, category: 'SFP', name: 'СФП колени: приведение и отведение ноги',
+    description: 'Удержание в статике.',
+    workSeconds: 15, restSeconds: 10, cycles: 8, sets: 4, restBetweenSets: 30, sortOrder: 4,
+  },
+  {
+    id: 'sfpKneeFlexion', format: 'TIMER', withWeight: false, category: 'SFP', name: 'СФП колени: сгибание и разгибание',
+    description: 'Удержание в статике.',
+    workSeconds: 10, restSeconds: 10, cycles: 8, sets: 4, restBetweenSets: 30, sortOrder: 5,
+  },
+  {
+    id: 'sfpShouldersBands', format: 'TIMER', withWeight: false, category: 'SFP', name: 'СФП: плечи с резинками',
+    description: 'Тайминги одни на все 4 упражнения.\n1. Круговые вращения руками с резинкой\n2. Разведение рук в стороны (разрывание)\n3. Флексия + экстензия с 90° в локтях\n4. Диагональное разведение за спиной (разрывание)',
+    workSeconds: 10, restSeconds: 10, cycles: 6, sets: 5, restBetweenSets: 90, sortOrder: 6,
+  },
+  {
+    id: 'sfpAnkleHips', format: 'REPS', withWeight: true, category: 'SFP', name: 'СФП: голеностоп и бёдра',
+    description: '1. Подъём гири/гантели на носке 2×10\n2. Подъёмы на носках с весом 2×15\n3. Сидение на носке 20×10×6×2×20\n4. Подъём ноги над предметом 2×10 (в обе стороны)',
+    sortOrder: 7,
+  },
 ];
 
 /** Английские тексты каталога. Ключ — id упражнения; русские тексты лежат в самом упражнении. */
@@ -182,6 +218,13 @@ const exerciseEn: Record<string, { nameEn: string; descriptionEn?: string; repet
   singleLegZigzag: { nameEn: 'Single-leg zigzag hops' },
   jumpToBar: { nameEn: 'Jump to bar', descriptionEn: 'With both hands; harder option: one hand.' },
   weightedJumpSquat: { nameEn: 'Weighted jump squats' },
+  sfpShouldersDumbbells: { nameEn: 'Shoulder prep with dumbbells', descriptionEn: '1. Extension (arm raise in front) 2×15\n2. Flexion (arm raise behind the back) 2×15\n3. Internal rotation 2×15\n4. External rotation 2×15' },
+  sfpBosuStability: { nameEn: 'BOSU stability set', descriptionEn: '1. Toe-to-heel roll\n2. Toe taps in a cross pattern\n3. Hand touch to the floor' },
+  sfpWristElbow: { nameEn: 'Wrist and elbow prep', descriptionEn: '1. Wrist curl 2×15\n2. Reverse wrist curl 2×15\n3. Pronation + supination 1×15–20' },
+  sfpKneeAbduction: { nameEn: 'Knee prep: leg adduction and abduction', descriptionEn: 'Static hold.' },
+  sfpKneeFlexion: { nameEn: 'Knee prep: flexion and extension', descriptionEn: 'Static hold.' },
+  sfpShouldersBands: { nameEn: 'Shoulder prep with bands', descriptionEn: 'Same timing for all 4 exercises.\n1. Arm circles with a band\n2. Band pull-apart\n3. Flexion + extension with elbows at 90°\n4. Diagonal pull-apart behind the back' },
+  sfpAnkleHips: { nameEn: 'Ankle and hip prep', descriptionEn: '1. Kettlebell/dumbbell lift on the toe 2×10\n2. Weighted calf raises 2×15\n3. Sitting on the toe 20×10×6×2×20\n4. Leg lift over an object 2×10 (both directions)' },
 };
 
 async function main() {

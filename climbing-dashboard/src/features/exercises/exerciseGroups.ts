@@ -1,7 +1,7 @@
-import { ChevronsUp, Dumbbell, Footprints, Hand, Target, type LucideIcon } from "lucide-react";
+import { ChevronsUp, Dumbbell, Footprints, Hand, ShieldCheck, Target, type LucideIcon } from "lucide-react";
 import { getT } from "../../i18n/dictionaries";
 
-type GroupId = "FINGERS_CAMPUS" | "UPPER" | "BACK" | "CORE" | "LOWER";
+type GroupId = "FINGERS_CAMPUS" | "UPPER" | "BACK" | "CORE" | "LOWER" | "SFP";
 export type ExerciseGroup = { id: GroupId; readonly title: string; readonly description: string; icon: LucideIcon };
 
 /** Название и описание берутся на текущем языке в момент обращения. */
@@ -18,6 +18,7 @@ export const exerciseGroups: ExerciseGroup[] = [
   group("BACK", ChevronsUp),
   group("CORE", Target),
   group("LOWER", Footprints),
+  group("SFP", ShieldCheck),
 ];
 
 export const findExerciseGroup = (id: string | null | undefined) =>

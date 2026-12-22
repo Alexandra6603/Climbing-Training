@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { exercisesService } from '../services/exercises.service.js';
 import type { ExerciseInput } from '../repositories/exercises.repository.js';
 
-const categories = new Set(['FINGERS_CAMPUS', 'UPPER', 'BACK', 'CORE', 'LOWER']);
+const categories = new Set(['FINGERS_CAMPUS', 'UPPER', 'BACK', 'CORE', 'LOWER', 'SFP']);
 const formats = new Set(['REPS', 'TIMER']);
 const notFound = { message: 'Упражнение не найдено или его нельзя изменить.' };
 const invalidInput = { message: 'Укажите название, группу и формат; числовые параметры — целые неотрицательные числа.' };

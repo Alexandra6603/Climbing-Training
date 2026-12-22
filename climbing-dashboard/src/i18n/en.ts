@@ -314,6 +314,7 @@ export const en: Dict = {
     BACK: { title: 'Back', description: 'Pull-ups and rows.' },
     CORE: { title: 'Core', description: 'Hanging leg raises, crunches, planks.' },
     LOWER: { title: 'Lower body', description: 'Legs: squats and jumps.' },
+    SFP: { title: 'Prehab', description: 'Joint and stability sets: shoulders, elbows, knees, ankles.' },
   },
 
   exercises: {

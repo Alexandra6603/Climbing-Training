@@ -193,7 +193,7 @@ button, a { font: inherit; }
 .exercise-library-intro { margin: 9px 0 0; color: var(--muted-2); font-size: 13px; }
 .exercise-library-count { display: grid; gap: 3px; padding: 10px 14px; border: 1px solid var(--line-strong); color: var(--muted-2); font-size: 9px; text-align: right; }
 .exercise-library-count strong { color: var(--text); font-size: 22px; font-weight: 600; }
-.exercise-block-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; padding-bottom: 27px; border-bottom: 1px solid var(--surface-hover); }
+.exercise-block-nav { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; padding-bottom: 27px; border-bottom: 1px solid var(--surface-hover); }
 .exercise-block-tab { display: flex; min-height: 56px; align-items: center; gap: 10px; padding: 0 15px; border: 1px solid var(--line-strong); border-radius: 3px; color: var(--muted-2); background: var(--surface-1); text-align: left; cursor: pointer; transition: .18s ease; }
 .exercise-block-tab:hover { border-color: var(--line-hover); color: var(--text); }
 .exercise-block-tab.is-active { border-color: var(--acid-line-strong); color: var(--acid-text); background: var(--acid-bg); }
@@ -219,7 +219,7 @@ button, a { font: inherit; }
 .exercise-card { min-width: 0; padding: 17px 18px; border: 1px solid var(--line); background: linear-gradient(110deg, var(--surface-2), var(--surface-1)); }
 .exercise-card-header { display: flex; align-items: baseline; gap: 11px; }
 .exercise-card-header h3 { margin: 0; color: var(--text); font-size: 14px; font-weight: 620; letter-spacing: -.2px; }
-.exercise-card-description { margin: 9px 0 0 26px; color: var(--muted-2); font-size: 10px; line-height: 1.55; }
+.exercise-card-description { margin: 9px 0 0 26px; color: var(--muted-2); font-size: 10px; line-height: 1.55; white-space: pre-line; }
 .exercise-card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 13px 0 0 26px; }
 .exercise-detail-chip { padding: 6px 8px; border: 1px solid var(--line-strong); color: var(--text-3); background: var(--surface-3); font-size: 9px; line-height: 1.35; }
 .exercise-load-chip { border-color: var(--acid-line); color: var(--acid-text); background: var(--acid-bg); }
