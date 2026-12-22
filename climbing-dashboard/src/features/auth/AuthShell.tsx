@@ -4,7 +4,7 @@ import { useT } from '../../i18n/useI18n';
 import { LanguageToggle } from '../../i18n/LanguageToggle';
 
 /** Оформление страниц по ссылкам из писем: та же тёмная панель, что на странице входа. */
-export const AuthShell = ({ kicker, title, children }: { kicker: string; title: string; children: ReactNode }) => {
+export const AuthShell = ({ title, children }: { title: string; children: ReactNode }) => {
   const t = useT();
   return (
   <main className="login-page">
@@ -18,7 +18,6 @@ export const AuthShell = ({ kicker, title, children }: { kicker: string; title: 
     </header>
     <section className="auth-shell">
       <section className="login-panel" aria-labelledby="auth-shell-title">
-        <p className="panel-kicker">{kicker}</p>
         <h2 id="auth-shell-title">{title}</h2>
         {children}
       </section>

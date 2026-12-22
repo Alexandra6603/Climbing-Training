@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChevronRight, Plus, UsersRound } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { errorMessage } from "../../api/api";
 import { groupsApi, personName, type CoachedGroup, type JoinedGroup } from "../../api/groups/service";
@@ -42,18 +41,10 @@ export const Groups = () => {
   return (
     <section className="exercise-library">
       <header className="exercise-library-header">
-        <div>
-          <p className="exercise-library-eyebrow">{isTrainer ? t.eyebrowTrainer : t.eyebrowClimber}</p>
-          <h1>{t.title}</h1>
-          <p className="exercise-library-intro">
-            {isTrainer
-              ? t.introTrainer
-              : t.introClimber}
-          </p>
-        </div>
+        <h1>{t.title}</h1>
         {isTrainer && (
           <button type="button" className="exercise-add-button" onClick={() => navigate("/groups/new")}>
-            <Plus size={16} aria-hidden="true" /> {t.newGroup}
+            {t.newGroup}
           </button>
         )}
       </header>
@@ -68,19 +59,16 @@ export const Groups = () => {
                 {coached.map((group) => (
                   <li key={group.id}>
                     <Link className="wk-card wk-card-link" to={`/groups/${group.id}`}>
-                      <span className="wk-card-icon"><UsersRound size={18} /></span>
                       <span className="wk-card-body">
                         <strong>{group.name}</strong>
                         <small>{membersLabel(group.memberCount)}{group.members.length ? ` · ${group.members.slice(0, 3).map(personName).join(", ")}${group.memberCount > 3 ? "…" : ""}` : ""}</small>
                       </span>
-                      <ChevronRight size={18} className="wk-card-arrow" />
                     </Link>
                   </li>
                 ))}
               </ul>
             ) : (
               <div className="wk-panel wk-empty-cta">
-                <span className="wk-card-icon"><UsersRound size={20} /></span>
                 <p className="wk-panel-title">{t.noGroups}</p>
                 <p className="wk-panel-hint">{t.noGroupsHint}</p>
                 <button type="button" className="timer-primary" onClick={() => navigate("/groups/new")}>{t.createFirst}</button>
@@ -102,7 +90,6 @@ export const Groups = () => {
                 <ul className="wk-list">
                   {joined.map((group) => (
                     <li key={group.id} className="wk-card">
-                      <span className="wk-card-icon"><UsersRound size={18} /></span>
                       <Link className="wk-card-body" to={`/groups/${group.id}`}>
                         <strong>{group.name}</strong>
                         <small>{t.trainerMeta(personName(group.trainer), membersLabel(group.memberCount))}</small>

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { History, ListPlus, Plus, Trash2 } from "lucide-react";
 import { standardsApi } from "../../api/standards/service";
 import { BottomSheet } from "../../shared/ui/bottomSheet";
 import type { CurrentAttemptEdit, Standard, StandardsAttempt } from "../../api/standards/types";
@@ -313,7 +312,6 @@ export const Standards = ({ studentId }: Props) => {
                 className="min-h-11 w-full sm:w-auto bg-blue-500 text-white px-4 py-2 rounded-md flex items-center justify-center cursor-pointer"
                 onClick={addAttempt}
               >
-                <Plus className="w-4 h-4 mr-2" />
                 {t.addAttempt}
               </button>
             ) : (
@@ -328,7 +326,6 @@ export const Standards = ({ studentId }: Props) => {
             className="min-h-11 w-full sm:w-auto bg-red-500 text-white px-4 py-2 rounded-md flex items-center justify-center cursor-pointer"
             onClick={removeAttempt}
           >
-            <Trash2 className="w-4 h-4 mr-2" />
             {t.deleteLast}
           </button>
         )}
@@ -336,14 +333,12 @@ export const Standards = ({ studentId }: Props) => {
           className="min-h-11 w-full sm:w-auto border px-4 py-2 rounded-md flex items-center justify-center cursor-pointer"
           onClick={() => openHistory('new')}
         >
-          <History className="w-4 h-4 mr-2" />
           {t.addHistory}
         </button>
         <button
           className="min-h-11 w-full sm:w-auto border px-4 py-2 rounded-md flex items-center justify-center cursor-pointer"
           onClick={() => openStandard('new')}
         >
-          <ListPlus className="w-4 h-4 mr-2" />
           {t.newStandard}
         </button>
         {latestAttempt?.status === 'inProgress' && !draftAttempt && (

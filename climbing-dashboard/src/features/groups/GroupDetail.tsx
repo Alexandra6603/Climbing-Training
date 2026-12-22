@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Copy, Gauge, Pencil, Plus, RefreshCw, Trash2, UserMinus } from "lucide-react";
+import { ArrowLeft, Copy, Gauge, Pencil, Plus, RefreshCw, UserMinus } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { errorMessage } from "../../api/api";
 import { groupsApi, inviteLink, personName, type GroupDetail as Group } from "../../api/groups/service";
@@ -58,7 +58,6 @@ export const GroupDetail = () => {
       <button type="button" className="timer-form-back" onClick={() => navigate("/groups")}><ArrowLeft size={16} /> {t.backToGroups}</button>
       <header className="exercise-library-header">
         <div>
-          <p className="exercise-library-eyebrow">{t.eyebrow}</p>
           <h1 className="wk-title-row">
             {group.name}
             {group.role === "TRAINER" && (
@@ -144,7 +143,7 @@ export const GroupDetail = () => {
         <h2 className="wk-section-title">{t.groupWorkouts}</h2>
         {group.role === "TRAINER" && (
           <button type="button" className="exercise-add-button" onClick={() => navigate(`/workouts/new?groupId=${group.id}`)}>
-            <Plus size={16} /> {t.workoutForGroup}
+            {t.workoutForGroup}
           </button>
         )}
       </div>
@@ -156,7 +155,7 @@ export const GroupDetail = () => {
           await groupsApi.delete(group.id);
           navigate("/groups", { replace: true });
         }, t.deleteFailed)}>
-          <Trash2 size={15} /> {t.delete}
+          {t.delete}
         </button>
       )}
     </section>

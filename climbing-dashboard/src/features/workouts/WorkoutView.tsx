@@ -7,7 +7,7 @@ import type { Workout, WorkoutNote } from "../../api/workouts/types";
 import { ItemNotes } from "./ItemNotes";
 import { WorkoutCopy } from "./WorkoutCopy";
 import { useAuth } from "../auth/useAuth";
-import { exerciseParams, exercisesLabel, formatRepsTarget, formatTimer, formatWorkoutDate, itemTimer, workoutAudience } from "./workoutFormat";
+import { exerciseParams, formatRepsTarget, formatTimer, formatWorkoutDate, itemTimer, workoutAudience } from "./workoutFormat";
 import { useT } from "../../i18n/useI18n";
 
 export const WorkoutView = () => {
@@ -54,7 +54,7 @@ export const WorkoutView = () => {
         <div>
           <p className="exercise-library-eyebrow">{workoutAudience(workout, user?.id ?? "").toUpperCase()}</p>
           <h1>{workout.name}</h1>
-          <p className="exercise-library-intro">{formatWorkoutDate(workout.date)} · {exercisesLabel(workout.exerciseCount)}</p>
+          <p className="exercise-library-intro">{formatWorkoutDate(workout.date)}</p>
         </div>
         {workout.canEdit && (
           <div className="wk-actions">
@@ -94,7 +94,7 @@ export const WorkoutView = () => {
                 {item.note && <p className="exercise-card-description wk-item-note">{item.note}</p>}
                 {item.exercise.description && <p className="exercise-card-description">{item.exercise.description}</p>}
                 <div className="exercise-card-meta">
-                  <span className="exercise-detail-chip exercise-format-chip">{item.exercise.format === "TIMER" ? t.byTimer : t.forReps}</span>
+                  {!timer && !params && <span className="exercise-detail-chip exercise-format-chip">{item.exercise.format === "TIMER" ? t.byTimer : t.forReps}</span>}
                   {timer && <span className="exercise-detail-chip exercise-load-chip">{formatTimer(timer)}</span>}
                   {params && <span className="exercise-detail-chip exercise-load-chip">{params}</span>}
                   {item.exercise.withWeight && <span className="exercise-detail-chip">{t.weighted}</span>}

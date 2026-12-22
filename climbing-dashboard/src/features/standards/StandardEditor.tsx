@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import axios from "axios";
-import { Trash2 } from "lucide-react";
 import { standardsApi } from "../../api/standards/service";
 import type { Standard, StandardUnit } from "../../api/standards/types";
 import { useI18n } from "../../i18n/useI18n";
@@ -99,7 +98,6 @@ export const StandardEditor = ({ standard, resultsCount, onSaved }: Props) => {
         </div>
       ) : (
         <button type="button" className="flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-red-300 px-4 py-2 text-red-600" onClick={() => setConfirmDelete(true)}>
-          <Trash2 className="mr-2 h-4 w-4" />
           {t.deleteStandard}
         </button>
       ))}

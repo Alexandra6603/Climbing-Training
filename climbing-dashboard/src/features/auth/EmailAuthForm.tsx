@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, Mail } from 'lucide-react';
 import { api, errorMessage } from '../../api/api';
 import { useAuth } from './useAuth';
 import { useT } from '../../i18n/useI18n';
@@ -79,9 +78,7 @@ export const EmailAuthForm = () => {
       {error && <p className="auth-error" role="alert">{error}</p>}
 
       <button type="submit" className="telegram-button" disabled={submitting}>
-        <Mail size={18} />
         <span>{submitting ? t.wait : isForgot ? t.sendLink : isRegister ? t.createAccount : t.loginWithEmail}</span>
-        <ArrowUpRight size={17} className="button-arrow" />
       </button>
       {mode === 'login' && (
         <button type="button" className="email-form-switch" onClick={() => switchMode('forgot')}>{t.forgot}</button>

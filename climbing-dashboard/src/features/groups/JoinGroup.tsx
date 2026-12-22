@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { UsersRound } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { errorMessage } from "../../api/api";
 import { groupsApi, personName, type InvitePreview } from "../../api/groups/service";
@@ -33,8 +32,6 @@ export const JoinGroup = () => {
   return (
     <section className="exercise-library wk-join">
       <div className="wk-panel">
-        <span className="wk-card-icon wk-join-icon"><UsersRound size={22} /></span>
-        <p className="exercise-library-eyebrow">{t.eyebrow}</p>
         {error ? <p className="timer-form-error" role="alert">{error}</p> : !preview ? <p>{t.checking}</p> : (
           <>
             <h1 className="wk-join-title">{preview.group.name}</h1>

@@ -196,7 +196,6 @@ export const WorkoutForm = () => {
   return (
     <section className="timer-form-page exercise-form-page wk-form-page">
       <button type="button" className="timer-form-back" onClick={() => navigate(-1)}><ArrowLeft size={16} /> {tc.back}</button>
-      <p className="timer-eyebrow">{t.formEyebrow}</p>
       <h1 className="timer-form-title">{editing ? t.editTitle : t.newWorkout}</h1>
 
       <form className="timer-form" onSubmit={save}>
@@ -294,9 +293,9 @@ export const WorkoutForm = () => {
         <fieldset className="exercise-form-fieldset">
           <legend>{t.catalog}</legend>
           <div className="exercise-form-options exercise-form-groups">
-            {exerciseGroups.map(({ id: groupId, title, icon: Icon }) => (
+            {exerciseGroups.map(({ id: groupId, title }) => (
               <button type="button" key={groupId} className={`exercise-form-option${!query.trim() && category === groupId ? " is-active" : ""}`} onClick={() => { setCategory(groupId); setQuery(""); }}>
-                <Icon size={16} aria-hidden="true" /> {title}
+                {title}
               </button>
             ))}
           </div>

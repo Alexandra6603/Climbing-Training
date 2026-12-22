@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowDownRight, ArrowUpRight, Check, Mountain, Send } from "lucide-react";
+import { ArrowUpRight, Mountain } from "lucide-react";
 import { useAuth } from "../features/auth/useAuth";
 import { EmailAuthForm } from "../features/auth/EmailAuthForm";
 import { clearTelegramLinkCode, peekPendingPath, peekTelegramLinkCode } from "../app/pendingPath";
@@ -73,30 +73,21 @@ export const LoginPage = () => {
           <span className="brand-mark"><Mountain size={19} strokeWidth={2.5} /></span>
           <span>crux<span className="brand-period">.</span></span>
         </a>
-        <span className="login-header-end">
-          <span className="header-note"><span className="status-dot" /> {t.headerNote}</span>
-          <LanguageToggle compact />
-        </span>
+        <LanguageToggle compact />
       </header>
 
       <section className="login-content">
         <div className="login-copy">
-          <div className="eyebrow"><span>01</span><span className="eyebrow-line" /> {t.eyebrow}</div>
           <h1>{t.heroLine1}<br />{t.heroLine2}<br /><span>{t.heroLine3}</span></h1>
           <p className="login-description">{t.description}</p>
           <ul className="login-highlights">
-            {t.highlights.map((item) => <li key={item}><Check size={15} strokeWidth={2.5} />{item}</li>)}
+            {t.highlights.map((item) => <li key={item}>{item}</li>)}
           </ul>
-          <div className="login-aside"><ArrowDownRight size={18} /><span>{t.asideLine1}<br />{t.asideLine2}</span></div>
         </div>
 
         <div className="login-panel-wrap">
-          <div className="panel-topline"><span>{t.panelTopline}</span><span>{t.panelMethods}</span></div>
           <section className="login-panel" aria-labelledby="login-title">
-            <div className="telegram-emblem"><Send size={24} fill="currentColor" /></div>
-            <p className="panel-kicker">{t.kicker}</p>
-            <h2 id="login-title">{t.titleLine1}<br />{t.titleLine2}</h2>
-            <p className="panel-description">{t.panelDescription}</p>
+            <h2 id="login-title">{t.title}</h2>
 
             {status === 'checking' && <p className="telegram-button login-status" role="status">{t.checkingTelegram}</p>}
             {status === 'outside' && inviteCode && (
@@ -104,7 +95,7 @@ export const LoginPage = () => {
             )}
             {status === 'outside' && (
               <a className="telegram-button" href={inviteCode ? telegramInviteLink(inviteCode) : telegramBotUrl}>
-                <Send size={18} fill="currentColor" /><span>{inviteCode ? t.openInvite : t.openTelegram}</span><ArrowUpRight size={17} className="button-arrow" />
+                <span>{inviteCode ? t.openInvite : t.openTelegram}</span><ArrowUpRight size={17} className="button-arrow" />
               </a>
             )}
             {status === 'link-error' && (
@@ -127,14 +118,12 @@ export const LoginPage = () => {
               </>
             )}
 
-            <div className="panel-divider"><span /> <span>{t.secure}</span> <span /></div>
             <p className="privacy-note">{t.privacy}</p>
           </section>
-          <div className="panel-foot"><span>01 / 03</span><div className="panel-progress"><i /></div><span>{t.start}</span></div>
         </div>
       </section>
 
-      <footer className="login-footer"><span>© 2026 CRUX TRAINING</span><span>{t.footerTagline} <span className="footer-star">✳</span></span></footer>
+      <footer className="login-footer"><span>© 2026 CRUX TRAINING</span></footer>
     </main>
   );
 };

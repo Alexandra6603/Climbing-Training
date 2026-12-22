@@ -10,7 +10,7 @@ const copy = {
     verify: {
       subject: 'Подтверди почту в Crux',
       title: 'Подтверди почту',
-      intro: (name: string) => `Привет, ${name}! Подтверди, что это твоя почта, — так ты сможешь восстановить доступ, если забудешь пароль.`,
+      intro: (name: string) => `Привет, ${name}! Подтверди, что это твоя почта. Тогда ты сможешь восстановить доступ, если забудешь пароль.`,
       button: 'Подтвердить почту',
       outro: 'Ссылка действует 24 часа. Если ты не регистрировался в Crux, просто проигнорируй письмо.',
       text: (name: string, link: string) => `Привет, ${name}! Подтверди почту в Crux: ${link}\n\nСсылка действует 24 часа. Если ты не регистрировался, проигнорируй письмо.`,
@@ -18,9 +18,9 @@ const copy = {
     reset: {
       subject: 'Сброс пароля в Crux',
       title: 'Сброс пароля',
-      intro: 'Кто-то (надеемся, ты) запросил сброс пароля для аккаунта Crux.',
+      intro: 'Для твоего аккаунта Crux запросили сброс пароля.',
       button: 'Задать новый пароль',
-      outro: 'Ссылка действует 1 час и сработает один раз. Если ты не запрашивал сброс, ничего не делай — пароль останется прежним.',
+      outro: 'Ссылка действует 1 час и сработает один раз. Если ты не запрашивал сброс, ничего не делай. Пароль останется прежним.',
       text: (link: string) => `Сброс пароля в Crux: ${link}\n\nСсылка действует 1 час. Если ты не запрашивал сброс, ничего не делай.`,
     },
   },
@@ -37,9 +37,9 @@ const copy = {
     reset: {
       subject: 'Reset your Crux password',
       title: 'Password reset',
-      intro: 'Someone (hopefully you) requested a password reset for your Crux account.',
+      intro: 'A password reset was requested for your Crux account.',
       button: 'Set a new password',
-      outro: 'The link is valid for 1 hour and works once. If you didn’t request a reset, do nothing — your password stays the same.',
+      outro: 'The link is valid for 1 hour and works once. If you didn’t request a reset, do nothing. Your password stays the same.',
       text: (link: string) => `Reset your Crux password: ${link}\n\nThe link is valid for 1 hour. If you didn’t request a reset, do nothing.`,
     },
   },

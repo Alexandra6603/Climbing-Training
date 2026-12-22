@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, Mail } from 'lucide-react';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { api, errorMessage } from '../api/api';
 import { useAuth } from '../features/auth/useAuth';
 import { useI18n, useT } from '../i18n/useI18n';
@@ -65,7 +65,6 @@ export const AnalyticsPage = () => {
 
   return (
     <section className="timer-form-page profile-page analytics-page">
-      <p className="timer-eyebrow">{dict.settings.eyebrow}</p>
       <h1 className="timer-form-title">{t.title}</h1>
       <p className="profile-muted">{t.hint}</p>
 
@@ -270,7 +269,6 @@ const MailCheck = () => {
     <>
       <h2 className="settings-section-title an-mail-title">{t.mail}</h2>
       <div className="wk-card">
-        <span className="wk-card-icon"><Mail size={16} /></span>
         <span className="wk-card-body">
           <strong>{status.configured ? t.configured : t.notConfigured}</strong>
           <small>{t.sender(status.from ?? '—', status.appUrl)}</small>

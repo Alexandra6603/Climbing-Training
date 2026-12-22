@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { errorMessage } from "../../api/api";
 import { workoutsApi } from "../../api/workouts/service";
@@ -45,15 +44,9 @@ export const WorkoutList = () => {
   return (
     <section className="exercise-library">
       <header className="exercise-library-header">
-        <div>
-          <p className="exercise-library-eyebrow">{t.eyebrow}</p>
-          <h1>{t.title}</h1>
-          <p className="exercise-library-intro">
-            {isTrainer ? t.introTrainer : t.introClimber}
-          </p>
-        </div>
+        <h1>{t.title}</h1>
         <button type="button" className="exercise-add-button" onClick={() => navigate("/workouts/new")}>
-          <Plus size={16} aria-hidden="true" /> {t.newWorkout}
+          {t.newWorkout}
         </button>
       </header>
 

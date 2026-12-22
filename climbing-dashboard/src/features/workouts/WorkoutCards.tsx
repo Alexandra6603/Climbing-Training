@@ -1,4 +1,3 @@
-import { CalendarDays, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { WorkoutSummary } from "../../api/workouts/types";
 import { useAuth } from "../auth/useAuth";
@@ -34,13 +33,11 @@ export const WorkoutCards = ({ workouts, empty }: { workouts: WorkoutSummary[]; 
           return (
             <li key={workout.id}>
               <Link className={`wk-card wk-card-link${fromCoach ? " is-coach" : ""}`} to={`/workouts/${workout.id}`}>
-                <span className="wk-card-icon"><CalendarDays size={18} /></span>
                 <span className="wk-card-body">
                   <strong>{workout.name}</strong>
-                  <small>{formatWorkoutDate(workout.date)} · {exercisesLabel(workout.exerciseCount)}</small>
+                  <small>{workout.date && `${formatWorkoutDate(workout.date)} · `}{exercisesLabel(workout.exerciseCount)}</small>
                 </span>
                 <span className="exercise-own-badge wk-audience">{workoutAudience(workout, user?.id ?? "")}</span>
-                <ChevronRight size={18} className="wk-card-arrow" />
               </Link>
             </li>
           );

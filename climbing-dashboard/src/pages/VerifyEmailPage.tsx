@@ -23,7 +23,7 @@ export const VerifyEmailPage = () => {
   }, [params, t]);
 
   return (
-    <AuthShell kicker={t.kicker} title={t[state.status]}>
+    <AuthShell title={t[state.status]}>
       {state.status === 'pending' && <p className="panel-description" role="status">{tAuth.wait}</p>}
       {state.status === 'done' && <p className="panel-description">{t.doneText}</p>}
       {state.status === 'error' && <p className="auth-error" role="alert">{state.message}</p>}

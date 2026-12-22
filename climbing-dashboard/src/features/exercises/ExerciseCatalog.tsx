@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Pencil, Plus, Search, Tag, Trash2 } from "lucide-react";
+import { Pencil, Search, Tag, Trash2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { exercisesApi, type Exercise } from "../../api/exercises/service";
 import { errorMessage } from "../../api/api";
@@ -92,7 +92,6 @@ export const ExerciseCatalog = () => {
       setPendingDelete(null);
     }
   };
-  const ActiveIcon = activeGroup.icon;
   const filteredExercises = byLevel.filter((exercise) => exercise.category === activeGroup.id).filter((exercise) =>
     `${exercise.name} ${exercise.description ?? ""}`.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)),
   );
@@ -114,16 +113,11 @@ export const ExerciseCatalog = () => {
   return (
     <section className="exercise-library">
       <header className="exercise-library-header">
-        <div>
-          <p className="exercise-library-eyebrow">{t.eyebrow}</p>
-          <h1>{t.title}</h1>
-          <p className="exercise-library-intro">{t.intro}</p>
-        </div>
-        <div className="exercise-library-count"><strong>{exercises.length}</strong><span>{t.countLabel(exercises.length)}</span></div>
+        <h1>{t.title}</h1>
       </header>
 
       <nav className="exercise-block-nav" aria-label={t.groupsLabel}>
-        {groups.map(({ id, title, icon: Icon }) => (
+        {groups.map(({ id, title }) => (
           <button
             type="button"
             key={id}
@@ -131,7 +125,6 @@ export const ExerciseCatalog = () => {
             aria-pressed={id === activeGroup.id}
             onClick={() => selectGroup(id)}
           >
-            <Icon size={17} aria-hidden="true" />
             <span>{title}</span>
             <small>{byLevel.filter((exercise) => exercise.category === id).length}</small>
           </button>
@@ -139,8 +132,8 @@ export const ExerciseCatalog = () => {
       </nav>
 
       <div className="exercise-block-heading">
-        <div className="exercise-block-icon"><ActiveIcon size={20} /></div>
-        <div><h2>{activeGroup.title}</h2><p>{activeGroup.description}</p></div>
+        <h2 className="sr-only">{activeGroup.title}</h2>
+        {activeGroup.description && <p>{activeGroup.description}</p>}
       </div>
 
       <div className="exercise-toolbar">
@@ -156,7 +149,7 @@ export const ExerciseCatalog = () => {
           </select>
         )}
         <button type="button" className="exercise-add-button" onClick={() => navigate(`/exercises/add?group=${activeGroup.id}`)}>
-          <Plus size={16} aria-hidden="true" /> {t.add}
+          {t.add}
         </button>
       </div>
 
@@ -164,14 +157,13 @@ export const ExerciseCatalog = () => {
         <div className="exercise-empty" role="alert">{error}</div>
       ) : filteredExercises.length ? (
         <ul className="exercise-list exercise-list-catalog">
-          {filteredExercises.map((exercise, index) => {
+          {filteredExercises.map((exercise) => {
             const load = formatLoad(exercise);
             const own = exercise.userId !== null;
             const hasTimer = exercise.workSeconds !== null && exercise.restSeconds !== null && exercise.cycles !== null && exercise.sets !== null && exercise.restBetweenSets !== null;
             return (
-              <li className={`exercise-card${own ? " is-own" : ""}`} key={exercise.id}>
+              <li className={`exercise-card is-unnumbered${own ? " is-own" : ""}`} key={exercise.id}>
                 <div className="exercise-card-header">
-                  <span className="exercise-item-number">{String(index + 1).padStart(2, "0")}</span>
                   <h3>{exercise.name}</h3>
                   {own && <span className="exercise-own-badge">{t.mine}</span>}
                   {(own || levels.length > 0) && (
@@ -195,7 +187,7 @@ export const ExerciseCatalog = () => {
                 </div>
                 {exercise.description && <p className="exercise-card-description">{exercise.description}</p>}
                 <div className="exercise-card-meta">
-                  <span className="exercise-detail-chip exercise-format-chip">{exercise.format === "TIMER" ? t.byTimer : t.forReps}</span>
+                  {!hasTimer && exercise.sets === null && exercise.reps === null && !exercise.repetitions && <span className="exercise-detail-chip exercise-format-chip">{exercise.format === "TIMER" ? t.byTimer : t.forReps}</span>}
                   {exercise.withWeight && exercise.loadPercent === null && <span className="exercise-detail-chip exercise-format-chip">{t.weighted}</span>}
                   {hasTimer && (
                     <span className="exercise-detail-chip">
@@ -218,7 +210,7 @@ export const ExerciseCatalog = () => {
                 {levelsOpenId === exercise.id ? (
                   <div className="level-editor">
                     <LevelToggles levels={levels} selected={exercise.levelIds ?? []} onChange={(levelIds) => void setExerciseLevels(exercise, levelIds)} />
-                    <button type="button" className="level-done" onClick={() => setLevelsOpenId(null)}><Check size={11} aria-hidden="true" /> {dict.levels.done}</button>
+                    <button type="button" className="level-done" onClick={() => setLevelsOpenId(null)}>{dict.levels.done}</button>
                   </div>
                 ) : (
                   <LevelChips levels={levels} selected={exercise.levelIds ?? []} />

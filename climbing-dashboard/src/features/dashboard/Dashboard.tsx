@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, ClipboardList, Dumbbell, Play, Plus, Scale, Timer as TimerIcon, TrendingDown, TrendingUp, UsersRound } from "lucide-react";
+import { ChevronDown, Play } from "lucide-react";
 import { groupsApi, type CoachedGroup } from "../../api/groups/service";
 import { useAuth } from "../auth/useAuth";
 import { standardsApi } from "../../api/standards/service";
@@ -80,17 +80,15 @@ export const Dashboard = () => {
   return (
     <div className="dash">
       <header className="dash-header">
-        <p className="dash-eyebrow">{t.eyebrow}</p>
         <h1>{t.hello(user?.firstName ?? "")}</h1>
       </header>
 
       {isTrainer && (
         <section className="dash-section">
-          <SectionHead icon={<UsersRound size={20} />} title={t.myGroups} link="/groups" linkLabel={t.allGroups} />
+          <SectionHead title={t.myGroups} link="/groups" linkLabel={t.allGroups} />
           <div className="dash-timers">
             {groups.slice(0, QUICK_TIMERS - 1).map((group) => (
               <Link key={group.id} to={`/groups/${group.id}`} className="dash-timer">
-                <span className="dash-timer-play"><UsersRound size={20} /></span>
                 <span className="dash-timer-body">
                   <strong>{group.name}</strong>
                   <span>{dict.groups.membersCount(group.memberCount)}</span>
@@ -98,10 +96,8 @@ export const Dashboard = () => {
               </Link>
             ))}
             <Link to="/groups/new" className="dash-timer dash-group-new">
-              <span className="dash-timer-play"><Plus size={22} /></span>
               <span className="dash-timer-body">
                 <strong>{t.newGroup}</strong>
-                <span>{t.inviteStudents}</span>
               </span>
             </Link>
           </div>
@@ -109,7 +105,7 @@ export const Dashboard = () => {
       )}
 
       <section className="dash-section">
-        <SectionHead icon={<TimerIcon size={20} />} title={t.quickStart} link="/timer/list" linkLabel={t.allTimers} />
+        <SectionHead title={t.quickStart} link="/timer/list" linkLabel={t.allTimers} />
         {timers.length ? (
           <div className="dash-timers">
             {timers.slice(0, QUICK_TIMERS).map((timer) => (
@@ -131,7 +127,7 @@ export const Dashboard = () => {
       </section>
 
       <section className="dash-section">
-        <SectionHead icon={<Dumbbell size={20} />} title={t.workingWeights} link="/exercises" linkLabel={t.allExercises} />
+        <SectionHead title={t.workingWeights} link="/exercises" linkLabel={t.allExercises} />
         {!latest ? (
           <EmptyCta text={t.needAttempt} to="/standards" label={t.toStandards} />
         ) : weightExercises.length ? (
@@ -167,7 +163,7 @@ export const Dashboard = () => {
 
       {latest && (
         <section className="dash-section">
-          <SectionHead icon={<Scale size={20} />} title={t.handBalance} />
+          <SectionHead title={t.handBalance} />
           <div className="dash-balance">
             {BALANCE_PAIRS.map(({ key, left, right }) => {
               const label = t[key];
@@ -195,7 +191,7 @@ export const Dashboard = () => {
       )}
 
       <section className="dash-section">
-        <SectionHead icon={<ClipboardList size={20} />} title={t.standards} link="/standards" linkLabel={t.allAttempts} />
+        <SectionHead title={t.standards} link="/standards" linkLabel={t.allAttempts} />
         {standardsWithValues.length ? (
           <>
           <button
@@ -226,8 +222,6 @@ export const Dashboard = () => {
                   </span>
                   {delta !== undefined && (
                     <span className={`dash-delta is-${tone}`}>
-                      {!!delta && delta > 0 && <TrendingUp size={14} />}
-                      {!!delta && delta < 0 && <TrendingDown size={14} />}
                       {delta === 0 ? t.noChange : `${delta > 0 ? "+" : "−"}${fmt(Math.abs(delta))}`}
                     </span>
                   )}
@@ -244,11 +238,10 @@ export const Dashboard = () => {
   );
 };
 
-const SectionHead = ({ icon, title, link, linkLabel }: { icon: ReactNode; title: string; link?: string; linkLabel?: string }) => (
+const SectionHead = ({ title, link, linkLabel }: { title: string; link?: string; linkLabel?: string }) => (
   <div className="dash-section-head">
-    <span className="dash-section-icon">{icon}</span>
     <h2>{title}</h2>
-    {link && <Link to={link} className="dash-section-link">{linkLabel} <ArrowRight size={14} /></Link>}
+    {link && <Link to={link} className="dash-section-link">{linkLabel}</Link>}
   </div>
 );
 

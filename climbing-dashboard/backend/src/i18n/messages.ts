@@ -81,9 +81,9 @@ const exact: Record<string, string> = {
 
   // Упражнения
   'Упражнение не найдено или его нельзя изменить.': 'Exercise not found or cannot be changed.',
-  'Укажите название, группу и формат; числовые параметры — целые неотрицательные числа.': 'Enter a name, group and format; numeric fields must be whole non-negative numbers.',
+  'Укажите название, группу и формат; числовые параметры должны быть целыми неотрицательными числами.': 'Enter a name, group and format; numeric fields must be whole non-negative numbers.',
   'Неизвестный блок упражнений.': 'Unknown exercise group.',
-  'Упражнение используется в тренировках — сначала уберите его оттуда.': 'This exercise is used in workouts. Remove it from them first.',
+  'Упражнение используется в тренировках. Сначала уберите его оттуда.': 'This exercise is used in workouts. Remove it from them first.',
 
   // Тренировки
   'Дата в формате ГГГГ-ММ-ДД.': 'Date must be in YYYY-MM-DD format.',

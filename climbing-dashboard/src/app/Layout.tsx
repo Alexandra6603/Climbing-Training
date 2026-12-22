@@ -92,7 +92,6 @@ export const Layout = ({ children }: Props) => {
 
           {settingsOpen && (
             <div className="app-settings-menu">
-              <span className="app-settings-label">{t.nav.account}</span>
               <NavLink to="/settings" className="app-menu-item" onClick={() => setSettingsOpen(false)}>
                 {t.nav.settings}
               </NavLink>

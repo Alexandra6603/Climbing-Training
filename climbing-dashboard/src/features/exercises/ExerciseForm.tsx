@@ -153,7 +153,6 @@ export const ExerciseForm = () => {
       <button type="button" className="timer-form-back" onClick={() => backToList()}>
         <ArrowLeft size={16} /> {t.backToList}
       </button>
-      <p className="timer-eyebrow">{t.formEyebrow}</p>
       <h1 className="timer-form-title">{editing ? t.editTitle : t.newTitle}</h1>
       <form className="timer-form" onSubmit={save}>
         {error && <p className="timer-form-error" role="alert">{error}</p>}
@@ -173,7 +172,7 @@ export const ExerciseForm = () => {
         <fieldset className="exercise-form-fieldset">
           <legend>{t.group}</legend>
           <div className="exercise-form-options exercise-form-groups">
-            {exerciseGroups.map(({ id: groupId, title, icon: Icon }) => (
+            {exerciseGroups.map(({ id: groupId, title }) => (
               <button
                 type="button"
                 key={groupId}
@@ -181,7 +180,7 @@ export const ExerciseForm = () => {
                 aria-pressed={category === groupId}
                 onClick={() => setCategory(groupId)}
               >
-                <Icon size={16} aria-hidden="true" /> {title}
+                {title}
               </button>
             ))}
           </div>

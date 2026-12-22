@@ -116,7 +116,6 @@ export const TimerForm = () => {
       <button type="button" className="timer-form-back" onClick={() => navigate("/timer/list")}>
         <ArrowLeft size={16} /> {t.toList}
       </button>
-      <p className="timer-eyebrow">{t.formEyebrow}</p>
       <h1 className="timer-form-title">{editing ? t.editTitle : t.newTitle}</h1>
       <form className="timer-form" onSubmit={save}>
         {error && <p className="timer-form-error" role="alert">{error}</p>}

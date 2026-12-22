@@ -5,7 +5,7 @@ import type { ExerciseInput } from '../repositories/exercises.repository.js';
 const categories = new Set(['FINGERS_CAMPUS', 'UPPER', 'BACK', 'CORE', 'LOWER', 'SFP']);
 const formats = new Set(['REPS', 'TIMER']);
 const notFound = { message: 'Упражнение не найдено или его нельзя изменить.' };
-const invalidInput = { message: 'Укажите название, группу и формат; числовые параметры — целые неотрицательные числа.' };
+const invalidInput = { message: 'Укажите название, группу и формат; числовые параметры должны быть целыми неотрицательными числами.' };
 
 const optionalInteger = (value: unknown, minimum: number): number | null | undefined => {
   if (value === null || value === undefined) return null;
@@ -85,7 +85,7 @@ export const deleteExercise = async (req: Request, res: Response) => {
   const exerciseId = String(req.params.exerciseId);
   if (!(await exercisesService.findOwn(req.authUser!.id, exerciseId))) return res.status(404).json(notFound);
   if (await exercisesService.isUsedInWorkouts(exerciseId)) {
-    return res.status(409).json({ message: 'Упражнение используется в тренировках — сначала уберите его оттуда.' });
+    return res.status(409).json({ message: 'Упражнение используется в тренировках. Сначала уберите его оттуда.' });
   }
   const deleted = await exercisesService.delete(req.authUser!.id, exerciseId);
   if (!deleted) return res.status(404).json(notFound);

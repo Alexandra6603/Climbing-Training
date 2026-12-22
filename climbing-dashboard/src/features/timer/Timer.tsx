@@ -197,7 +197,6 @@ export const Timer = () => {
         >
           {soundEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
         </button>
-        <p className="timer-eyebrow">{t.eyebrow}</p>
         <h1 className="timer-title">{config.name || t.defaultName}</h1>
         <div className={`timer-status${isPaused ? " is-paused" : ""} phase-${phase}`}>
           {getTimerStatusLabel({ phase, isPaused })}

@@ -37,7 +37,7 @@ export const ResetPasswordPage = () => {
   };
 
   return (
-    <AuthShell kicker={t.kicker} title={t.title}>
+    <AuthShell title={t.title}>
       <p className="panel-description">{t.description}</p>
       <form className="email-form" onSubmit={submit}>
         <label>

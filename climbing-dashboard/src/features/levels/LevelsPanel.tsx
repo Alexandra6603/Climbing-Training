@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Check, Pencil, Trash2, X } from "lucide-react";
 import { errorMessage } from "../../api/api";
 import { levelsApi, type Level } from "../../api/levels/service";
 import { useT } from "../../i18n/useI18n";
@@ -54,7 +54,6 @@ export const LevelsPanel = ({ levels, onChange }: { levels: Level[]; onChange: (
 
   return (
     <div className="wk-panel">
-      <p className="wk-panel-title">{t.title}</p>
       <p className="wk-panel-hint">{t.hint}</p>
       {error && <p className="timer-form-error" role="alert">{error}</p>}
       {levels.length > 0 && (
@@ -80,7 +79,7 @@ export const LevelsPanel = ({ levels, onChange }: { levels: Level[]; onChange: (
       )}
       <form className="wk-inline-form level-add" onSubmit={add}>
         <input value={name} onChange={(event) => setName(event.target.value)} placeholder={t.placeholder} maxLength={40} aria-label={t.name} />
-        <button type="submit" className="timer-reset wk-small-button" disabled={busy || !name.trim()}><Plus size={14} /> {t.add}</button>
+        <button type="submit" className="timer-reset wk-small-button" disabled={busy || !name.trim()}>{t.add}</button>
       </form>
     </div>
   );

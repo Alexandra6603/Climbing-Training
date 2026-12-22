@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowUpRight, BarChart3, CheckCircle2, ChevronRight, KeyRound, Mail, Send, UserRound } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api, errorMessage } from '../api/api';
 import { useAuth } from '../features/auth/useAuth';
@@ -41,7 +41,6 @@ export const SettingsPage = () => {
 
   return (
     <section className="timer-form-page profile-page">
-      <p className="timer-eyebrow">{t.eyebrow}</p>
       <h1 className="timer-form-title">{t.title}</h1>
 
       <LanguageSection />
@@ -49,7 +48,6 @@ export const SettingsPage = () => {
 
       <h2 className="settings-section-title an-settings-title">{t.profileAndLogin}</h2>
       <div className="wk-card">
-        <span className="wk-card-icon"><UserRound size={16} /></span>
         <span className="wk-card-body">
           <strong>{user?.firstName}{user?.lastName ? ` ${user.lastName}` : ''}</strong>
           <small>{user?.username ? `@${user.username}` : t.appName}</small>
@@ -64,7 +62,6 @@ export const SettingsPage = () => {
         <div className="profile-methods">
           {telegram ? (
             <div className="wk-card">
-              <span className="wk-card-icon"><Send size={16} /></span>
               <span className="wk-card-body">
                 <strong>Telegram</strong>
                 <small>{t.telegramConnected}</small>
@@ -83,12 +80,10 @@ export const SettingsPage = () => {
         <>
           <h2 className="settings-section-title an-settings-title">{t.admin}</h2>
           <Link to="/settings/analytics" className="wk-card wk-card-link">
-            <span className="wk-card-icon"><BarChart3 size={16} /></span>
             <span className="wk-card-body">
               <strong>{t.analytics}</strong>
               <small>{t.analyticsHint}</small>
             </span>
-            <ChevronRight size={18} className="wk-card-arrow" />
           </Link>
         </>
       )}
@@ -113,7 +108,6 @@ const EmailCard = ({ email, verified }: { email: string; verified: boolean }) =>
   return (
     <div className="profile-card-wrap">
       <div className="wk-card">
-        <span className="wk-card-icon"><Mail size={16} /></span>
         <span className="wk-card-body">
           <strong>{email}</strong>
           <small>{verified ? t.emailVerified : t.emailNotVerified}</small>
@@ -152,7 +146,6 @@ const AddEmail = ({ onAdded }: { onAdded: (identities: Identity[]) => void }) =>
   if (!open) {
     return (
       <button type="button" className="wk-card profile-add" onClick={() => setOpen(true)}>
-        <span className="wk-card-icon"><Mail size={16} /></span>
         <span className="wk-card-body">
           <strong>{t.addEmail}</strong>
           <small>{t.addEmailHint}</small>
@@ -233,8 +226,7 @@ const ChangePassword = () => {
       {done && <p className="profile-note" role="status">{t.passwordChanged}</p>}
       {!open ? (
         <button type="button" className="wk-card profile-add" onClick={() => { setOpen(true); setDone(false); }}>
-          <span className="wk-card-icon"><KeyRound size={16} /></span>
-          <span className="wk-card-body"><strong>{t.changePassword}</strong><small>{t.changePasswordHint}</small></span>
+          <span className="wk-card-body"><strong>{t.changePassword}</strong></span>
         </button>
       ) : (
         <form className="timer-form profile-form" onSubmit={submit}>
@@ -285,7 +277,6 @@ const ConnectTelegram = () => {
     <div className="profile-card-wrap">
       {!link ? (
         <button type="button" className="wk-card profile-add" onClick={createLink} disabled={loading}>
-          <span className="wk-card-icon"><Send size={16} /></span>
           <span className="wk-card-body">
             <strong>{loading ? t.creatingLink : t.connectTelegram}</strong>
             <small>{t.connectTelegramHint}</small>
@@ -293,7 +284,6 @@ const ConnectTelegram = () => {
         </button>
       ) : (
         <a className="wk-card wk-card-link" href={link.url} target="_blank" rel="noreferrer">
-          <span className="wk-card-icon"><Send size={16} /></span>
           <span className="wk-card-body">
             <strong>{t.openTelegram}</strong>
             <small>{t.linkExpires(expiresAt ?? '')}</small>

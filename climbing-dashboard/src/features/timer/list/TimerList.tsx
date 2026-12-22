@@ -1,6 +1,6 @@
 // import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CirclePlay, Pencil, Plus, Trash2 } from "lucide-react";
+import { CirclePlay, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { timersApi, type TimerRecord } from "../../../api/timers/service";
 import { useT } from "../../../i18n/useI18n";
@@ -61,16 +61,12 @@ export const TimerList = () => {
   return (
     <div className="timer-list-page">
       <header className="timer-list-header">
-        <div>
-          <p className="timer-eyebrow">{t.listEyebrow}</p>
-          <h1 className="timer-list-title">{t.listTitle}</h1>
-          <p className="timer-list-subtitle">{t.listSubtitle}</p>
-        </div>
+        <h1 className="timer-list-title">{t.listTitle}</h1>
         <button
           className="timer-add-button"
           onClick={() => navigate("/timer/add")}
         >
-          <Plus size={16} /> {t.add}
+          {t.add}
         </button>
       </header>
 
@@ -80,10 +76,7 @@ export const TimerList = () => {
         {timers.map((timer) => (
           <article key={timer.id} className="timer-list-card">
             <div className="timer-list-card-head">
-              <div>
-                <span className="timer-list-label">{t.intervalTimer}</span>
-                <h2>{timer.name}</h2>
-              </div>
+              <h2>{timer.name}</h2>
               <div className="timer-list-actions">
                 <button 
                   onClick={() => {goToTimerWorkout(timer)}}

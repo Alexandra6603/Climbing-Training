@@ -1,15 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, Link2, UserPlus, UsersRound } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { errorMessage } from "../../api/api";
 import { groupsApi } from "../../api/groups/service";
 import { useT } from "../../i18n/useI18n";
-
-const stepIcons = [
-  { icon: UsersRound, key: "step1" },
-  { icon: Link2, key: "step2" },
-  { icon: UserPlus, key: "step3" },
-] as const;
 
 /** Создание группы (/groups/new) и переименование (/groups/:id/edit). Только для тренера. */
 export const GroupForm = () => {
@@ -17,7 +11,7 @@ export const GroupForm = () => {
   const navigate = useNavigate();
   const t = useT().groups;
   const tc = useT().common;
-  const steps = stepIcons.map(({ icon, key }) => ({ icon, text: t[key] }));
+  const steps = [t.step1, t.step2, t.step3];
   const editing = Boolean(id);
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(editing);
@@ -62,7 +56,6 @@ export const GroupForm = () => {
   return (
     <section className="timer-form-page exercise-form-page">
       <button type="button" className="timer-form-back" onClick={back}><ArrowLeft size={16} /> {id ? t.backToGroup : t.backToGroups}</button>
-      <p className="timer-eyebrow">{t.eyebrow}</p>
       <h1 className="timer-form-title">{editing ? t.renameTitle : t.newGroup}</h1>
 
       <form className="timer-form" onSubmit={save}>
@@ -82,9 +75,8 @@ export const GroupForm = () => {
 
         {!editing && (
           <ol className="wk-steps">
-            {steps.map(({ icon: Icon, text }, index) => (
+            {steps.map((text, index) => (
               <li key={text}>
-                <span className="wk-card-icon"><Icon size={16} /></span>
                 <span><strong>{index + 1}.</strong> {text}</span>
               </li>
             ))}
